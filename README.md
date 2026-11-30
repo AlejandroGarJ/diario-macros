@@ -14,7 +14,7 @@ netlify.toml                   ← /api/* → funciones
 
 ### 1. Supabase
 1. Crea un proyecto en https://supabase.com (región: Europa).
-2. **SQL Editor → New query**: pega `supabase/schema.sql` y ejecútalo.
+2. **SQL Editor → New query**: pega `supabase/schema.sql` y ejecútalo. Después haz lo mismo con `supabase/storage.sql` (bucket privado para los PDF de dieta).
 3. **Project Settings → API**: apunta la **Project URL** y la **anon public key**.
 
 ### 2. Google (credenciales OAuth)

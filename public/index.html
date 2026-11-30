@@ -114,6 +114,23 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
 .goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .goals label{font-size:14px;color:var(--mut)}
 .goals input{width:100%;min-height:44px;padding:0 8px;border:2px solid var(--ink);background:var(--bg);font-size:16px}
+.diet{border:3px solid var(--ink);padding:14px 16px;margin-top:18px}
+.diet h3{margin:0 0 6px;font-size:18px;font-weight:900}
+#dietList{list-style:none;margin:0 0 10px;padding:0}
+#dietList li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#dietList li:last-child{border-bottom:0}
+#dietList .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#dietList .dd{font-size:13px;color:var(--mut);white-space:nowrap}
+#dietList button{min-height:44px;padding:0 12px;border-width:1px;font-weight:600;font-size:14px}
+#dietList button.view{background:var(--ink);color:var(--bg)}
+#dietList button.sure{border-color:var(--acc);color:var(--acc)}
+.dmut{color:var(--mut);font-size:14px}
+.dup{display:block}
+.dup input{position:absolute;opacity:0;width:1px;height:1px}
+.dup span{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px dashed var(--ink);font-weight:800;cursor:pointer}
+.dup input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+#dmsg{min-height:1.2em;font-size:14px;margin:6px 0 0;color:var(--mut)}
+#dmsg.err{color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;transition:transform .25s;max-width:calc(100% - 32px)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:transparent;color:var(--bg);border-color:var(--bg)}
@@ -155,6 +172,12 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <p id="verdict">Aún no has apuntado nada.</p>
       </div>
       <div class="week" id="week" aria-label="Últimos 7 días (kcal)"></div>
+      <div class="diet" id="diet">
+        <h3>Mi dieta</h3>
+        <ul id="dietList"><li class="dmut">Cargando…</li></ul>
+        <label class="dup"><input type="file" id="dietFile" accept="application/pdf,.pdf"><span>Subir PDF</span></label>
+        <p id="dmsg"></p>
+      </div>
       <details>
         <summary>Objetivos diarios</summary>
         <div class="goals">
@@ -488,6 +511,52 @@ $('#gLogin').addEventListener('click',async()=>{
 });
 $('#logout').addEventListener('click',()=>sb.auth.signOut());
 
+/* ---------- Mi dieta (PDF en Supabase Storage, carpeta privada por usuario) ---------- */
+const BUCKET='dietas',MAX_PDF=10*1024*1024;
+let dietFiles=[];
+function dMsg(t,err){const m=$('#dmsg');m.textContent=t;m.className=err?'err':''}
+const prettyName=n=>n.replace(/^\d{13}-/,'').replace(/_/g,' ');
+async function loadDiet(){
+  const {data,error}=await sb.storage.from(BUCKET).list(user.id,{limit:50,sortBy:{column:'created_at',order:'desc'}});
+  if(error){$('#dietList').innerHTML='<li class="dmut">No se pudo cargar.</li>';dMsg(error.message,true);return}
+  dietFiles=(data||[]).filter(f=>f.name&&f.name.toLowerCase().endsWith('.pdf'));
+  renderDiet();
+}
+function renderDiet(){
+  $('#dietList').innerHTML=dietFiles.length?dietFiles.map((f,i)=>{
+    const d=f.created_at?new Date(f.created_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'';
+    return `<li><span class="dn" title="${esc(prettyName(f.name))}">${esc(prettyName(f.name))}</span><span class="dd">${esc(d)}</span><button type="button" class="view" data-i="${i}" data-a="view">Ver</button><button type="button" data-i="${i}" data-a="del" aria-label="Borrar ${esc(prettyName(f.name))}">✕</button></li>`;
+  }).join(''):'<li class="dmut">Aún no has subido tu dieta.</li>';
+}
+$('#dietFile').addEventListener('change',async()=>{
+  const f=$('#dietFile').files[0];$('#dietFile').value='';
+  if(!f)return;
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){dMsg('Solo se pueden subir archivos PDF.',true);return}
+  if(f.size>MAX_PDF){dMsg('El PDF pesa más de 10 MB.',true);return}
+  const safe=f.name.replace(/\.pdf$/i,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').slice(0,60)||'dieta';
+  dMsg('Subiendo…');
+  const {error}=await sb.storage.from(BUCKET).upload(`${user.id}/${Date.now()}-${safe}.pdf`,f,{contentType:'application/pdf',upsert:false});
+  if(error){dMsg('No se pudo subir: '+error.message,true);return}
+  dMsg('Dieta guardada.');await loadDiet();
+});
+$('#dietList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const f=dietFiles[+b.dataset.i];if(!f)return;
+  const path=`${user.id}/${f.name}`;
+  if(b.dataset.a==='view'){
+    const w=window.open('','_blank');
+    const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,600);
+    if(error||!data){if(w)w.close();dMsg('No se pudo abrir el PDF.',true);return}
+    if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl;
+  }
+  if(b.dataset.a==='del'){
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='✕'},4000);return}
+    const {error}=await sb.storage.from(BUCKET).remove([path]);
+    if(error){dMsg('No se pudo borrar: '+error.message,true);return}
+    dMsg('PDF borrado.');await loadDiet();
+  }
+});
+
 async function show(session){
   const u=session&&session.user;
   if(u&&user&&u.id===user.id)return;
@@ -497,7 +566,7 @@ async function show(session){
   const meta=user.user_metadata||{};
   $('#email').textContent=meta.full_name||user.email||'';
   if(meta.avatar_url&&/^https:\/\//.test(meta.avatar_url)){$('#avatar').src=meta.avatar_url;$('#avatar').hidden=false}
-  await loadGoals();await loadWeek();await go(today());
+  await loadGoals();await loadWeek();await go(today());loadDiet();
 }
 
 (async()=>{
