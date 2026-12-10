@@ -1,0 +1,31 @@
+# Descarga USDA FoodData Central (SR Legacy) y regenera data/foods.json.
+# Se lanza a mano (Actions → Build food table → Run workflow) o al cambiar el script.
+name: Build food table
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/build-foods.mjs, .github/workflows/foods.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Download SR Legacy
+        run: |
+          curl -fsSL -o sr.zip https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+          unzip -q sr.zip -d usda
+      - run: node scripts/build-foods.mjs usda
+      - uses: actions/upload-artifact@v4
+        with: { name: foods, path: data/foods.json }
+      - name: Commit if changed
+        run: |
+          git add data/foods.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: regenerate foods.json from USDA SR Legacy"
+          git push
