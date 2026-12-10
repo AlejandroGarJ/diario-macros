@@ -31,7 +31,9 @@ const BRAND = /\b[A-Z]{3,}\b/;
 
 export class FoodIndex {
   // rows: [[fdc_id, descripción, categoría, kcal, p, c, f], ...] (por 100 g)
-  constructor(rows, { k1 = 1.2, b = 0.75 } = {}) {
+  // b = 0.5 (en vez del 0.75 habitual): las descripciones genéricas de USDA son largas
+  // ("Pasta, cooked, enriched, without added salt") y no conviene castigarlas tanto.
+  constructor(rows, { k1 = 1.2, b = 0.5 } = {}) {
     this.k1 = k1;
     this.b = b;
     this.foods = rows.map(([id, d, cat, kcal, p, c, f]) => ({ id, d: clean(d), cat, kcal, p, c, f }));
