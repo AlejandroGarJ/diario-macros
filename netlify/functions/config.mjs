@@ -1,7 +1,7 @@
 // GET /api/config
 // Devuelve la configuración pública de Supabase. La anon key es pública por diseño:
 // la seguridad de los datos la ponen las políticas RLS de la base de datos.
-// aiEnabled indica si hay API key de Claude; si no, la app solo muestra el modo "A mano".
+// aiEnabled indica si hay un LLM configurado (Groq o Claude); si no, la app solo muestra el modo "A mano".
 
 // Solo se sirve la clave si tiene forma de clave pública de Supabase
 // (JWT "eyJ..." o "sb_publishable_..."). Así, si por error se pega otro secreto
@@ -15,7 +15,7 @@ export default async () => {
       supabaseUrl: process.env.SUPABASE_URL || "",
       supabaseAnonKey: looksPublic(key) ? key : "",
       keyError: key && !looksPublic(key) ? "SUPABASE_ANON_KEY no parece una anon key de Supabase" : undefined,
-      aiEnabled: Boolean(process.env.ANTHROPIC_API_KEY),
+      aiEnabled: Boolean(process.env.LLM_API_KEY || process.env.ANTHROPIC_API_KEY),
     }),
     { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }
   );

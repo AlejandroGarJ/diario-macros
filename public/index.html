@@ -85,6 +85,10 @@ textarea{width:100%;min-height:96px;padding:12px;border:2px solid var(--ink);bac
 .photo input:focus-visible+.pick{outline:3px solid var(--acc);outline-offset:2px}
 #msg{min-height:1.5em;font-size:14px;margin:8px 0 0;color:var(--mut)}
 #msg.err{color:var(--acc)}
+#src{list-style:none;padding:0;margin:6px 0 0;font-size:12.5px;color:var(--mut)}
+#src li{margin:2px 0}
+#src b{color:var(--ink);font-weight:600}
+#src .ia{font-style:italic}
 .meal h3{font-size:18px;font-weight:900;margin:18px 0 4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-bottom:3px solid var(--ink);padding-bottom:4px}
 .meal h3 span{font-weight:400;font-size:14px;color:var(--mut);white-space:nowrap}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -219,6 +223,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
           </div>
           <div class="addrow"><button class="go" id="mgo" type="submit">Añadir alimento</button></div>
         </form>
+        <ul id="src" hidden></ul>
         <p id="msg">Apunta el alimento y la cantidad. Los macros son opcionales: puedes calcularlos luego con cualquier IA.</p>
       </div>
       <div id="log"></div>
@@ -264,7 +269,18 @@ const defMeal=()=>{const h=new Date().getHours();return h<11?'Desayuno':h<13?'Me
 const fromRow=r=>({id:r.id,meal:r.meal,n:r.name,q:r.quantity||'',k:r.kcal,p:r.protein,c:r.carbs,f:r.fat});
 const toRow=i=>({day:cur,meal:i.meal,name:i.n,quantity:i.q,kcal:num(i.k),protein:num(i.p),carbs:num(i.c),fat:num(i.f)});
 
-function setMsg(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':''}
+function setMsg(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':'';$('#src').hidden=true}
+// Muestra de dónde sale cada macro: alimento de la tabla USDA o estimación de la IA.
+function showSources(arr){
+  const ul=$('#src');ul.replaceChildren(...arr.map(x=>{
+    const li=document.createElement('li'),b=document.createElement('b'),f=x.fuente||{};
+    b.textContent=`${x.nombre} (${x.gramos?x.gramos+' g':x.cantidad})`;
+    li.append(b,f.tipo==='usda'?` → USDA: ${f.descripcion}`:' → no está en la tabla USDA: estimado por la IA');
+    if(f.tipo!=='usda')li.className='ia';
+    return li;
+  }));
+  ul.hidden=!arr.length;
+}
 function dbErr(e){console.error(e);setMsg('Error con la base de datos: '+(e.message||e),true)}
 const pending=i=>!num(i.k)&&!num(i.p)&&!num(i.c)&&!num(i.f);
 function totals(l){return l.reduce((t,i)=>{for(const[k]of M)t[k]+=num(i[k]);return t},{k:0,p:0,c:0,f:0})}
@@ -356,7 +372,7 @@ async function analyze(e){
   e.preventDefault();
   const text=$('#food').value.trim(),f=$('#photo').files[0];
   if(!text&&!f){setMsg('Escribe qué has comido primero.',true);return}
-  const btn=$('#go');btn.disabled=true;btn.textContent='Calculando…';setMsg('Estimando macros…');
+  const btn=$('#go');btn.disabled=true;btn.textContent='Calculando…';setMsg('Buscando los alimentos en la tabla USDA…');
   try{
     const body={text};
     if(f)body.image={media_type:'image/jpeg',data:await shrink(f)};
@@ -374,6 +390,7 @@ async function analyze(e){
     $('#food').value='';$('#photo').value='';$('#photoName').textContent='';
     const s=totals(data.map(fromRow));
     setMsg(`Añadido a ${meal.toLowerCase()}: ${s.k} kcal · ${s.p} g P · ${s.c} g C · ${s.f} g G. Puedes editar cualquier valor.`);
+    showSources(arr);
     render();
   }catch(err){setMsg('No se pudo calcular: '+(err.message||'error desconocido'),true)}
   btn.disabled=false;btn.textContent='Calcular con IA';

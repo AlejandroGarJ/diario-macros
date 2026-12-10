@@ -1,13 +1,73 @@
 # Diario de macros
 
-App web para apuntar lo que comes y que la IA (Claude) calcule los macros. Login con Google, datos en Supabase, despliegue en Netlify.
+App web para apuntar lo que comes y calcular los macros con IA. Login con Google, datos en Supabase, despliegue en Netlify.
+
+**La IA no se inventa los macros.** El LLM solo entiende la comida (qué alimentos y cuántos gramos); los macros salen de una base de datos nutricional real, [USDA FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy, 7.793 alimentos). Un eval de 40 comidas mide cuánto mejora frente a dejar que el LLM estime los números ([resultados](eval/RESULTS.md)).
 
 ```
-public/index.html              ← la app (HTML + JS, sin build)
-netlify/functions/analyze.mjs  ← llama a la API de Claude (la API key nunca llega al navegador)
-netlify/functions/config.mjs   ← entrega al navegador la URL y la anon key de Supabase
-supabase/schema.sql            ← tablas + seguridad por usuario (RLS)
-netlify.toml                   ← /api/* → funciones
+public/index.html                   ← la app (HTML + JS, sin build)
+netlify/functions/analyze.mjs       ← POST /api/analyze (la API key nunca llega al navegador)
+netlify/functions/lib/pipeline.mjs  ← extraer → buscar → elegir → calcular
+netlify/functions/lib/foods.mjs     ← tabla USDA + buscador BM25 en memoria
+netlify/functions/lib/llm.mjs       ← Groq (o cualquier API compatible con OpenAI) o Claude
+netlify/functions/config.mjs        ← entrega al navegador la URL y la anon key de Supabase
+data/foods.json                     ← tabla USDA (la genera scripts/build-foods.mjs)
+eval/                               ← dataset, métricas y resultados del eval
+supabase/schema.sql                 ← tablas + seguridad por usuario (RLS)
+netlify.toml                        ← /api/* → funciones
+```
+
+## Cómo calcula los macros
+
+```
+"2 huevos fritos y una tostada con aceite"
+        │
+1. EXTRAER (LLM)     huevo frito · 92 g · "egg whole fried"
+                     pan blanco tostado · 25 g · "bread white toasted"
+                     aceite de oliva · 5 g · "olive oil"
+        │
+2. BUSCAR (código)   BM25 sobre las 7.793 descripciones USDA → 10 candidatos por alimento
+        │
+3. ELEGIR (LLM)      id del candidato correcto (o null si ninguno encaja)
+        │
+4. CALCULAR (código) macros = valores por 100 g × gramos / 100
+```
+
+Decisiones:
+- **El LLM nunca escribe un macro** cuando el alimento está en la tabla. Los LLM aciertan bien *qué* has comido, pero los números que "recuerdan" varían de una llamada a otra. Separar comprensión (LLM) de datos (tabla) hace el resultado reproducible y auditable: la app enseña de qué alimento USDA sale cada valor.
+- **Ids validados.** En el paso 3 solo se acepta un id que estaba entre los candidatos de ese alimento; si el LLM se inventa uno, se descarta.
+- **Respaldo marcado.** Si un alimento no está en la tabla (p. ej. jamón ibérico), se usa la estimación del LLM y la app lo muestra como "estimado por la IA".
+- **USDA y no BEDCA.** BEDCA (la base española) encajaría mejor con platos españoles, pero su licencia no permite redistribuirla. USDA SR Legacy es dominio público (CC0), así que la tabla va en el repo. El LLM traduce la búsqueda al inglés.
+- **BM25 en memoria, sin base de datos vectorial.** La tabla ocupa ~0,8 MB: cabe en la función y la búsqueda tarda milisegundos. Las descripciones USDA son cortas y muy literales ("Rice, white, long-grain, cooked"), así que una búsqueda léxica funciona bien y el LLM resuelve la ambigüedad al elegir entre candidatos. Producción, tests y eval usan el mismo código.
+- **Coste 0 €.** Por defecto usa Groq (plan gratis). Claude sigue disponible con `ANTHROPIC_API_KEY`.
+
+## Eval
+
+`eval/dataset.json`: 40 comidas escritas en español (30 con gramos, 10 en unidades como "2 huevos" o "un plátano"), cada una con sus alimentos USDA de referencia. Compara dos enfoques con el mismo LLM:
+
+- **antes**: el LLM estima los macros directamente (el prompt que usaba la app);
+- **ahora**: la tubería de arriba.
+
+Métricas: error % en kcal por comida (media y mediana), % de comidas a ±10 %, error medio en gramos de proteína/carbohidratos/grasa, y % de alimentos en los que eligió el registro USDA correcto (o uno con los mismos valores).
+
+```bash
+LLM_API_KEY=gsk_... node eval/run.mjs --mode grounded
+LLM_API_KEY=gsk_... node eval/run.mjs --mode direct
+node eval/report.mjs        # → eval/RESULTS.md
+node eval/run.mjs --mode oracle   # sin LLM: comprueba dataset y métricas (lo corre CI)
+```
+
+También se puede lanzar desde GitHub: añade el secreto `LLM_API_KEY` en *Settings → Secrets and variables → Actions* y el workflow **Eval** sube los resultados a la rama.
+
+Resultados: [eval/RESULTS.md](eval/RESULTS.md).
+
+Limitaciones conocidas: platos y productos muy españoles (jamón ibérico, tortilla de patatas, chorizo) no están en USDA y caen al respaldo de la IA; el peso de las unidades ("1 plátano") lo estima el LLM.
+
+## Desarrollo
+
+```bash
+npm test                          # tests (node:test, sin dependencias)
+node scripts/build-foods.mjs dir  # regenera data/foods.json desde los CSV de USDA (lo hace el workflow "Build food table")
 ```
 
 ## Puesta en marcha (unos 20 minutos)
@@ -25,13 +85,16 @@ netlify.toml                   ← /api/* → funciones
 4. Copia el **Client ID** y el **Client secret**.
 5. En Supabase: **Authentication → Sign In / Providers → Google**: actívalo y pega los dos valores.
 
-### 3. API de Claude
-En https://console.anthropic.com crea una API key y añade algo de crédito. Con `claude-haiku-5-5` cada cálculo cuesta muy poco.
+### 3. LLM (gratis con Groq)
+En https://console.groq.com/keys crea una API key (plan gratis). Es la variable `LLM_API_KEY`.
+Para fotos hace falta un modelo con visión (`LLM_VISION_MODEL`); comprueba los disponibles en https://console.groq.com/docs/vision.
+
+Si prefieres Claude, usa `ANTHROPIC_API_KEY` en su lugar (de pago; con `claude-haiku-5-5` cada cálculo cuesta muy poco).
 
 ### 4. Netlify
 1. Sube esta carpeta a un repo de GitHub.
 2. En Netlify: **Add new site → Import an existing project** → elige el repo. No hace falta comando de build. (Arrastrar la carpeta no sirve: así no se despliegan las funciones.)
-3. **Site configuration → Environment variables**: añade `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `ANTHROPIC_API_KEY` (y `ANTHROPIC_MODEL` si quieres otro modelo).
+3. **Site configuration → Environment variables**: añade `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `LLM_API_KEY` (o `ANTHROPIC_API_KEY`). El resto de opciones están en `.env.example`.
 4. Redespliega (**Deploys → Trigger deploy**).
 
 ### 5. Conectar Supabase con tu dominio de Netlify
@@ -50,5 +113,9 @@ netlify dev            # abre http://localhost:8888
 
 ## Seguridad
 - Cada usuario solo puede leer y escribir sus propias filas (políticas RLS en `schema.sql`). Ojo: si quitas RLS, cualquiera con la anon key podría leer los datos de todos.
-- `/api/analyze` comprueba el token de Supabase antes de llamar a Claude, así que solo los usuarios con sesión pueden gastar tu crédito. Si abres la app a mucha gente, añade un límite diario por usuario.
+- `/api/analyze` comprueba el token de Supabase antes de llamar al LLM, así que solo los usuarios con sesión pueden gastar tu crédito o tu cuota. Si abres la app a mucha gente, añade un límite diario por usuario.
 - Las fotos se reducen a 1024 px en el navegador antes de enviarse y no se guardan.
+
+## Datos
+
+`data/foods.json` es USDA FoodData Central, SR Legacy (abril 2018), de dominio público (CC0). Fuente: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, fdc.nal.usda.gov.

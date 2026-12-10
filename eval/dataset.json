@@ -1,0 +1,113 @@
+{
+  "about": "Comidas en español con su referencia: alimentos USDA SR Legacy (fdc_id) y gramos. Los macros de referencia se calculan con la misma tabla (data/foods.json). En 'ids', el primero es el de referencia y el resto se aceptan como equivalentes. Las comidas 'unidades' no dicen gramos: la referencia usa las raciones estándar de USDA (huevo grande, plátano mediano, rebanada...).",
+  "meals": [
+    {"id": "m01", "text": "200 g de arroz blanco cocido con 150 g de pechuga de pollo a la plancha", "items": [
+      {"name": "arroz blanco cocido", "grams": 200, "ids": [168878, 168880, 168882, 168930, 168932]},
+      {"name": "pechuga de pollo", "grams": 150, "ids": [171477]}]},
+    {"id": "m02", "text": "2 huevos fritos y 1 rebanada de pan blanco", "tipo": "unidades", "items": [
+      {"name": "huevo frito", "grams": 92, "ids": [173423]},
+      {"name": "pan blanco", "grams": 25, "ids": [174924]}]},
+    {"id": "m03", "text": "Un plátano", "tipo": "unidades", "items": [
+      {"name": "plátano", "grams": 118, "ids": [173944]}]},
+    {"id": "m04", "text": "250 ml de leche entera con 40 g de copos de avena", "items": [
+      {"name": "leche entera", "grams": 258, "ids": [171265, 172217]},
+      {"name": "avena", "grams": 40, "ids": [173904, 169705]}]},
+    {"id": "m05", "text": "300 g de lentejas cocidas", "items": [
+      {"name": "lentejas cocidas", "grams": 300, "ids": [172421, 175254]}]},
+    {"id": "m06", "text": "180 g de salmón al horno con 200 g de patata cocida", "items": [
+      {"name": "salmón", "grams": 180, "ids": [175168]},
+      {"name": "patata cocida", "grams": 200, "ids": [170440, 170438, 170114]}]},
+    {"id": "m07", "text": "Un yogur griego natural de 125 g con 30 g de nueces", "items": [
+      {"name": "yogur griego", "grams": 125, "ids": [171304]},
+      {"name": "nueces", "grams": 30, "ids": [170187]}]},
+    {"id": "m08", "text": "250 g de macarrones cocidos con 100 g de carne picada de ternera", "items": [
+      {"name": "pasta cocida", "grams": 250, "ids": [169737, 169751, 168928]},
+      {"name": "carne picada", "grams": 100, "ids": [174034]}]},
+    {"id": "m09", "text": "Ensalada: 100 g de lechuga, 150 g de tomate, 80 g de atún en aceite escurrido y 10 g de aceite de oliva", "items": [
+      {"name": "lechuga", "grams": 100, "ids": [169247, 169248, 169249, 168429, 168431]},
+      {"name": "tomate", "grams": 150, "ids": [170457]},
+      {"name": "atún en aceite", "grams": 80, "ids": [173708, 175157, 171987, 174227]},
+      {"name": "aceite de oliva", "grams": 10, "ids": [171413]}]},
+    {"id": "m10", "text": "30 g de almendras", "items": [
+      {"name": "almendras", "grams": 30, "ids": [170567]}]},
+    {"id": "m11", "text": "Una manzana mediana", "tipo": "unidades", "items": [
+      {"name": "manzana", "grams": 182, "ids": [171688]}]},
+    {"id": "m12", "text": "200 g de garbanzos cocidos con 100 g de espinacas cocidas", "items": [
+      {"name": "garbanzos", "grams": 200, "ids": [173757, 173799]},
+      {"name": "espinacas", "grams": 100, "ids": [168463]}]},
+    {"id": "m13", "text": "Medio aguacate (100 g) y 2 tostadas de pan integral de 30 g cada una", "items": [
+      {"name": "aguacate", "grams": 100, "ids": [171705, 171706]},
+      {"name": "pan integral tostado", "grams": 60, "ids": [172689, 172688]}]},
+    {"id": "m14", "text": "150 g de solomillo de cerdo asado y 150 g de judías verdes cocidas", "items": [
+      {"name": "solomillo de cerdo", "grams": 150, "ids": [168250]},
+      {"name": "judías verdes", "grams": 150, "ids": [169141]}]},
+    {"id": "m15", "text": "200 g de bacalao al horno con 150 g de brócoli hervido", "items": [
+      {"name": "bacalao", "grams": 200, "ids": [171956]},
+      {"name": "brócoli", "grams": 150, "ids": [169967, 168510]}]},
+    {"id": "m16", "text": "Un café con 100 ml de leche semidesnatada y 8 g de azúcar", "items": [
+      {"name": "café", "grams": 150, "ids": [171890]},
+      {"name": "leche semidesnatada", "grams": 103, "ids": [171267, 170870]},
+      {"name": "azúcar", "grams": 8, "ids": [169655]}]},
+    {"id": "m17", "text": "2 huevos duros", "tipo": "unidades", "items": [
+      {"name": "huevo duro", "grams": 100, "ids": [173424]}]},
+    {"id": "m18", "text": "150 g de quinoa cocida con 120 g de gambas cocidas", "items": [
+      {"name": "quinoa", "grams": 150, "ids": [168917]},
+      {"name": "gambas", "grams": 120, "ids": [175180, 171971]}]},
+    {"id": "m19", "text": "200 g de boniato asado", "items": [
+      {"name": "boniato", "grams": 200, "ids": [168483]}]},
+    {"id": "m20", "text": "20 g de chocolate negro 70%", "items": [
+      {"name": "chocolate negro", "grams": 20, "ids": [170273]}]},
+    {"id": "m21", "text": "Un vaso de zumo de naranja natural de 200 ml", "items": [
+      {"name": "zumo de naranja", "grams": 208, "ids": [169098]}]},
+    {"id": "m22", "text": "250 g de yogur natural entero con 15 g de miel", "items": [
+      {"name": "yogur natural", "grams": 250, "ids": [171284]},
+      {"name": "miel", "grams": 15, "ids": [169640]}]},
+    {"id": "m23", "text": "125 g de mozzarella fresca con 150 g de tomate y 10 g de aceite de oliva", "items": [
+      {"name": "mozzarella", "grams": 125, "ids": [170845]},
+      {"name": "tomate", "grams": 150, "ids": [170457]},
+      {"name": "aceite de oliva", "grams": 10, "ids": [171413]}]},
+    {"id": "m24", "text": "200 g de arroz integral cocido", "items": [
+      {"name": "arroz integral", "grams": 200, "ids": [169704]}]},
+    {"id": "m25", "text": "Una naranja", "tipo": "unidades", "items": [
+      {"name": "naranja", "grams": 131, "ids": [169097]}]},
+    {"id": "m26", "text": "200 g de fresas", "items": [
+      {"name": "fresas", "grams": 200, "ids": [167762]}]},
+    {"id": "m27", "text": "100 g de queso fresco", "items": [
+      {"name": "queso fresco", "grams": 100, "ids": [172223]}]},
+    {"id": "m28", "text": "Tostada de 40 g de pan blanco con 15 g de mantequilla", "items": [
+      {"name": "pan blanco tostado", "grams": 40, "ids": [174925, 174924]},
+      {"name": "mantequilla", "grams": 15, "ids": [173410]}]},
+    {"id": "m29", "text": "32 g de crema de cacahuete", "items": [
+      {"name": "crema de cacahuete", "grams": 32, "ids": [172470, 174266, 174294]}]},
+    {"id": "m30", "text": "150 g de merluza a la plancha", "items": [
+      {"name": "merluza", "grams": 150, "ids": [175161]}]},
+    {"id": "m31", "text": "60 g de pavo en lonchas", "items": [
+      {"name": "pavo en lonchas", "grams": 60, "ids": [172941, 174572]}]},
+    {"id": "m32", "text": "Una cebolla de 150 g y un pimiento rojo de 120 g crudos", "items": [
+      {"name": "cebolla", "grams": 150, "ids": [170000]},
+      {"name": "pimiento rojo", "grams": 120, "ids": [170108]}]},
+    {"id": "m33", "text": "300 ml de leche desnatada", "items": [
+      {"name": "leche desnatada", "grams": 309, "ids": [171269]}]},
+    {"id": "m34", "text": "150 g de calamares fritos", "items": [
+      {"name": "calamares fritos", "grams": 150, "ids": [171982]}]},
+    {"id": "m35", "text": "Tortilla francesa de 2 huevos", "tipo": "unidades", "items": [
+      {"name": "tortilla francesa", "grams": 122, "ids": [172185]}]},
+    {"id": "m36", "text": "200 g de pasta cocida con 30 g de queso mozzarella y 100 g de tomate", "items": [
+      {"name": "pasta cocida", "grams": 200, "ids": [169737, 169751, 168928]},
+      {"name": "mozzarella", "grams": 30, "ids": [170845, 170846]},
+      {"name": "tomate", "grams": 100, "ids": [170457]}]},
+    {"id": "m37", "text": "Desayuno: 2 rebanadas de pan integral, 1 huevo revuelto y un vaso de leche semidesnatada (250 ml)", "tipo": "unidades", "items": [
+      {"name": "pan integral", "grams": 64, "ids": [172688]},
+      {"name": "huevo revuelto", "grams": 61, "ids": [172187]},
+      {"name": "leche semidesnatada", "grams": 258, "ids": [171267, 170870]}]},
+    {"id": "m38", "text": "100 g de jamón cocido", "items": [
+      {"name": "jamón cocido", "grams": 100, "ids": [173864, 167872, 168296]}]},
+    {"id": "m39", "text": "180 g de pechuga de pollo a la plancha con 100 g de arroz blanco cocido y 5 g de aceite de oliva", "items": [
+      {"name": "pechuga de pollo", "grams": 180, "ids": [171477]},
+      {"name": "arroz blanco cocido", "grams": 100, "ids": [168878, 168880, 168882, 168930, 168932]},
+      {"name": "aceite de oliva", "grams": 5, "ids": [171413]}]},
+    {"id": "m40", "text": "Un puñado de nueces (30 g) y un plátano", "tipo": "unidades", "items": [
+      {"name": "nueces", "grams": 30, "ids": [170187]},
+      {"name": "plátano", "grams": 118, "ids": [173944]}]}
+  ]
+}
