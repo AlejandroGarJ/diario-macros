@@ -1,0 +1,1665 @@
+{
+  "summary": {
+    "mode": "grounded",
+    "model": "openai:openai/gpt-oss-120b",
+    "date": "2026-12-10",
+    "meals": 40,
+    "errors": 9,
+    "kcalMAPE": 7.5,
+    "kcalMedianErrPct": 0,
+    "within10pct": 83.9,
+    "maeProteina": 2.5,
+    "maeCarbohidratos": 1,
+    "maeGrasa": 0.9,
+    "foodMatch": 88.2,
+    "fallbackItems": 2,
+    "medianLatencyMs": 12672
+  },
+  "rows": [
+    {
+      "id": "m01",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 508,
+        "proteina": 52,
+        "carbohidratos": 56,
+        "grasa": 6
+      },
+      "pred": {
+        "kcal": 487,
+        "proteina": 51,
+        "carbohidratos": 57,
+        "grasa": 5
+      },
+      "kcalErrPct": 0.04133858267716536,
+      "absErr": {
+        "proteina": 1,
+        "carbohidratos": 1,
+        "grasa": 1
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 34898,
+      "predicted": [
+        {
+          "nombre": "Arroz blanco cocido",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 260,
+          "proteina": 5,
+          "carbohidratos": 57,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 168932,
+            "descripcion": "Rice, white, short-grain, cooked, unenriched"
+          }
+        },
+        {
+          "nombre": "Pechuga de pollo a la plancha",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 227,
+          "proteina": 46,
+          "carbohidratos": 0,
+          "grasa": 5,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171534,
+            "descripcion": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "tipo": "unidades",
+      "ref": {
+        "kcal": 247,
+        "proteina": 15,
+        "carbohidratos": 13,
+        "grasa": 15
+      },
+      "pred": {
+        "kcal": 276,
+        "proteina": 17,
+        "carbohidratos": 16,
+        "grasa": 16
+      },
+      "kcalErrPct": 0.11740890688259109,
+      "absErr": {
+        "proteina": 2,
+        "carbohidratos": 3,
+        "grasa": 1
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 2375,
+      "predicted": [
+        {
+          "nombre": "Huevo frito",
+          "cantidad": "2 huevos",
+          "gramos": 100,
+          "kcal": 196,
+          "proteina": 14,
+          "carbohidratos": 1,
+          "grasa": 15,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173423,
+            "descripcion": "Egg, whole, cooked, fried"
+          }
+        },
+        {
+          "nombre": "Pan blanco",
+          "cantidad": "1 rebanada",
+          "gramos": 30,
+          "kcal": 80,
+          "proteina": 3,
+          "carbohidratos": 15,
+          "grasa": 1,
+          "fuente": {
+            "tipo": "usda",
+            "id": 174924,
+            "descripcion": "Bread, white, commercially prepared (includes soft bread crumbs)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "tipo": "unidades",
+      "ref": {
+        "kcal": 105,
+        "proteina": 1,
+        "carbohidratos": 27,
+        "grasa": 0
+      },
+      "pred": {
+        "kcal": 107,
+        "proteina": 1,
+        "carbohidratos": 27,
+        "grasa": 0
+      },
+      "kcalErrPct": 0.01904761904761905,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12657,
+      "predicted": [
+        {
+          "nombre": "Plátano",
+          "cantidad": "Un plátano",
+          "gramos": 120,
+          "kcal": 107,
+          "proteina": 1,
+          "carbohidratos": 27,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173944,
+            "descripcion": "Bananas, raw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 309,
+        "proteina": 13,
+        "carbohidratos": 39,
+        "grasa": 12
+      },
+      "pred": {
+        "kcal": 307,
+        "proteina": 13,
+        "carbohidratos": 39,
+        "grasa": 11
+      },
+      "kcalErrPct": 0.006472491909385114,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 1
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 12493,
+      "predicted": [
+        {
+          "nombre": "Leche entera",
+          "cantidad": "250 ml",
+          "gramos": 250,
+          "kcal": 155,
+          "proteina": 8,
+          "carbohidratos": 12,
+          "grasa": 8,
+          "fuente": {
+            "tipo": "usda",
+            "id": 172225,
+            "descripcion": "Milk, buttermilk, fluid, whole"
+          }
+        },
+        {
+          "nombre": "Copos de avena",
+          "cantidad": "40 g",
+          "gramos": 40,
+          "kcal": 152,
+          "proteina": 5,
+          "carbohidratos": 27,
+          "grasa": 3,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173904,
+            "descripcion": "Cereals, oats, regular and quick, not fortified, dry"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 348,
+        "proteina": 27,
+        "carbohidratos": 60,
+        "grasa": 1
+      },
+      "pred": {
+        "kcal": 348,
+        "proteina": 27,
+        "carbohidratos": 60,
+        "grasa": 1
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 11815,
+      "predicted": [
+        {
+          "nombre": "Lentejas cocidas",
+          "cantidad": "300 g",
+          "gramos": 300,
+          "kcal": 348,
+          "proteina": 27,
+          "carbohidratos": 60,
+          "grasa": 1,
+          "fuente": {
+            "tipo": "usda",
+            "id": 172421,
+            "descripcion": "Lentils, mature seeds, cooked, boiled, without salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 543,
+        "proteina": 43,
+        "carbohidratos": 40,
+        "grasa": 22
+      },
+      "pred": {
+        "kcal": 496,
+        "proteina": 40,
+        "carbohidratos": 40,
+        "grasa": 19
+      },
+      "kcalErrPct": 0.0865561694290976,
+      "absErr": {
+        "proteina": 3,
+        "carbohidratos": 0,
+        "grasa": 3
+      },
+      "hits": 1,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 13038,
+      "predicted": [
+        {
+          "nombre": "Salmón al horno",
+          "cantidad": "180 g",
+          "gramos": 180,
+          "kcal": 322,
+          "proteina": 36,
+          "carbohidratos": 0,
+          "grasa": 19,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173688,
+            "descripcion": "Fish, salmon, chinook, raw"
+          }
+        },
+        {
+          "nombre": "Patata cocida",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 174,
+          "proteina": 4,
+          "carbohidratos": 40,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170114,
+            "descripcion": "Potatoes, boiled, cooked in skin, flesh, with salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 317,
+        "proteina": 16,
+        "carbohidratos": 9,
+        "grasa": 26
+      },
+      "pred": {
+        "kcal": 317,
+        "proteina": 16,
+        "carbohidratos": 9,
+        "grasa": 26
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 13077,
+      "predicted": [
+        {
+          "nombre": "Yogur griego natural",
+          "cantidad": "125 g",
+          "gramos": 125,
+          "kcal": 121,
+          "proteina": 11,
+          "carbohidratos": 5,
+          "grasa": 6,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171304,
+            "descripcion": "Yogurt, Greek, plain, whole milk"
+          }
+        },
+        {
+          "nombre": "Nueces",
+          "cantidad": "30 g",
+          "gramos": 30,
+          "kcal": 196,
+          "proteina": 5,
+          "carbohidratos": 4,
+          "grasa": 20,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170187,
+            "descripcion": "Nuts, walnuts, english"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 651,
+        "proteina": 43,
+        "carbohidratos": 77,
+        "grasa": 17
+      },
+      "pred": {
+        "kcal": 320,
+        "proteina": 11,
+        "carbohidratos": 67,
+        "grasa": 0
+      },
+      "kcalErrPct": 0.5084485407066052,
+      "absErr": {
+        "proteina": 32,
+        "carbohidratos": 10,
+        "grasa": 17
+      },
+      "hits": 0,
+      "total": 2,
+      "fallback": 1,
+      "nItems": 2,
+      "ms": 12073,
+      "predicted": [
+        {
+          "nombre": "Macarrones cocidos",
+          "cantidad": "250 g",
+          "gramos": 250,
+          "kcal": 320,
+          "proteina": 11,
+          "carbohidratos": 67,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 168904,
+            "descripcion": "Macaroni, vegetable, enriched, cooked"
+          }
+        },
+        {
+          "nombre": "Carne picada de ternera",
+          "cantidad": "100 g",
+          "gramos": 100,
+          "kcal": 0,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "ia"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 290,
+        "proteina": 25,
+        "carbohidratos": 9,
+        "grasa": 17
+      },
+      "pred": {
+        "kcal": 287,
+        "proteina": 25,
+        "carbohidratos": 9,
+        "grasa": 17
+      },
+      "kcalErrPct": 0.010344827586206896,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 4,
+      "total": 4,
+      "fallback": 0,
+      "nItems": 4,
+      "ms": 34180,
+      "predicted": [
+        {
+          "nombre": "Lechuga",
+          "cantidad": "100 g",
+          "gramos": 100,
+          "kcal": 14,
+          "proteina": 1,
+          "carbohidratos": 3,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169248,
+            "descripcion": "Lettuce, iceberg (includes crisphead types), raw"
+          }
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 27,
+          "proteina": 1,
+          "carbohidratos": 6,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170457,
+            "descripcion": "Tomatoes, red, ripe, raw, year round average"
+          }
+        },
+        {
+          "nombre": "Atún en aceite escurrido",
+          "cantidad": "80 g",
+          "gramos": 80,
+          "kcal": 158,
+          "proteina": 23,
+          "carbohidratos": 0,
+          "grasa": 7,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173708,
+            "descripcion": "Fish, tuna, light, canned in oil, drained solids"
+          }
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "10 g",
+          "gramos": 10,
+          "kcal": 88,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 10,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171413,
+            "descripcion": "Oil, olive, salad or cooking"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 174,
+        "proteina": 6,
+        "carbohidratos": 6,
+        "grasa": 15
+      },
+      "pred": {
+        "kcal": 174,
+        "proteina": 6,
+        "carbohidratos": 6,
+        "grasa": 15
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12577,
+      "predicted": [
+        {
+          "nombre": "Almendras",
+          "cantidad": "30 g",
+          "gramos": 30,
+          "kcal": 174,
+          "proteina": 6,
+          "carbohidratos": 6,
+          "grasa": 15,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170567,
+            "descripcion": "Nuts, almonds"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "tipo": "unidades",
+      "ref": {
+        "kcal": 95,
+        "proteina": 1,
+        "carbohidratos": 25,
+        "grasa": 0
+      },
+      "pred": {
+        "kcal": 78,
+        "proteina": 0,
+        "carbohidratos": 21,
+        "grasa": 0
+      },
+      "kcalErrPct": 0.17894736842105263,
+      "absErr": {
+        "proteina": 1,
+        "carbohidratos": 4,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 1140,
+      "predicted": [
+        {
+          "nombre": "Manzana",
+          "cantidad": "1 mediana",
+          "gramos": 150,
+          "kcal": 78,
+          "proteina": 0,
+          "carbohidratos": 21,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171688,
+            "descripcion": "Apples, raw, with skin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 351,
+        "proteina": 21,
+        "carbohidratos": 59,
+        "grasa": 5
+      },
+      "pred": {
+        "kcal": 351,
+        "proteina": 21,
+        "carbohidratos": 59,
+        "grasa": 5
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 33842,
+      "predicted": [
+        {
+          "nombre": "Garbanzos cocidos",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 328,
+          "proteina": 18,
+          "carbohidratos": 55,
+          "grasa": 5,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173757,
+            "descripcion": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"
+          }
+        },
+        {
+          "nombre": "Espinacas cocidas",
+          "cantidad": "100 g",
+          "gramos": 100,
+          "kcal": 23,
+          "proteina": 3,
+          "carbohidratos": 4,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 168463,
+            "descripcion": "Spinach, cooked, boiled, drained, without salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 344,
+        "proteina": 12,
+        "carbohidratos": 40,
+        "grasa": 17
+      },
+      "pred": {
+        "kcal": 344,
+        "proteina": 12,
+        "carbohidratos": 40,
+        "grasa": 17
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 1572,
+      "predicted": [
+        {
+          "nombre": "Aguacate",
+          "cantidad": "100 g",
+          "gramos": 100,
+          "kcal": 160,
+          "proteina": 2,
+          "carbohidratos": 9,
+          "grasa": 15,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171705,
+            "descripcion": "Avocados, raw, all commercial varieties"
+          }
+        },
+        {
+          "nombre": "Pan integral tostado",
+          "cantidad": "2 rebanadas (60 g)",
+          "gramos": 60,
+          "kcal": 184,
+          "proteina": 10,
+          "carbohidratos": 31,
+          "grasa": 2,
+          "fuente": {
+            "tipo": "usda",
+            "id": 172689,
+            "descripcion": "Bread, whole-wheat, commercially prepared, toasted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 268,
+        "proteina": 42,
+        "carbohidratos": 12,
+        "grasa": 5
+      },
+      "pred": {
+        "kcal": 274,
+        "proteina": 42,
+        "carbohidratos": 12,
+        "grasa": 6
+      },
+      "kcalErrPct": 0.022388059701492536,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 1
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 13889,
+      "predicted": [
+        {
+          "nombre": "Solomillo de cerdo asado",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 221,
+          "proteina": 39,
+          "carbohidratos": 0,
+          "grasa": 6,
+          "fuente": {
+            "tipo": "usda",
+            "id": 167905,
+            "descripcion": "Pork, fresh, loin, tenderloin, separable lean and fat, cooked, roasted"
+          }
+        },
+        {
+          "nombre": "Judías verdes cocidas",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 53,
+          "proteina": 3,
+          "carbohidratos": 12,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169141,
+            "descripcion": "Beans, snap, green, cooked, boiled, drained, without salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 263,
+        "proteina": 50,
+        "carbohidratos": 11,
+        "grasa": 3
+      },
+      "pred": {
+        "kcal": 263,
+        "proteina": 50,
+        "carbohidratos": 11,
+        "grasa": 3
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 12797,
+      "predicted": [
+        {
+          "nombre": "Bacalao al horno",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 210,
+          "proteina": 46,
+          "carbohidratos": 0,
+          "grasa": 2,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171956,
+            "descripcion": "Fish, cod, Atlantic, cooked, dry heat"
+          }
+        },
+        {
+          "nombre": "Brócoli hervido",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 53,
+          "proteina": 4,
+          "carbohidratos": 11,
+          "grasa": 1,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169967,
+            "descripcion": "Broccoli, cooked, boiled, drained, without salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 85,
+        "proteina": 3,
+        "carbohidratos": 13,
+        "grasa": 2
+      },
+      "pred": {
+        "kcal": 87,
+        "proteina": 4,
+        "carbohidratos": 13,
+        "grasa": 2
+      },
+      "kcalErrPct": 0.023529411764705882,
+      "absErr": {
+        "proteina": 1,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 3,
+      "total": 3,
+      "fallback": 0,
+      "nItems": 3,
+      "ms": 36537,
+      "predicted": [
+        {
+          "nombre": "Café filtrado",
+          "cantidad": "150 ml",
+          "gramos": 150,
+          "kcal": 3,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171881,
+            "descripcion": "Beverages, coffee, brewed, breakfast blend"
+          }
+        },
+        {
+          "nombre": "Leche semidesnatada",
+          "cantidad": "100 ml",
+          "gramos": 103,
+          "kcal": 53,
+          "proteina": 4,
+          "carbohidratos": 5,
+          "grasa": 2,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170870,
+            "descripcion": "Milk, reduced fat, fluid, 2% milkfat, with added nonfat milk solids and vitamin A and vitamin D"
+          }
+        },
+        {
+          "nombre": "Azúcar",
+          "cantidad": "8 g",
+          "gramos": 8,
+          "kcal": 31,
+          "proteina": 0,
+          "carbohidratos": 8,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169655,
+            "descripcion": "Sugars, granulated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "tipo": "unidades",
+      "ref": {
+        "kcal": 155,
+        "proteina": 13,
+        "carbohidratos": 1,
+        "grasa": 11
+      },
+      "pred": {
+        "kcal": 155,
+        "proteina": 13,
+        "carbohidratos": 1,
+        "grasa": 11
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 3639,
+      "predicted": [
+        {
+          "nombre": "Huevo duro",
+          "cantidad": "2 huevos",
+          "gramos": 100,
+          "kcal": 155,
+          "proteina": 13,
+          "carbohidratos": 1,
+          "grasa": 11,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173424,
+            "descripcion": "Egg, whole, cooked, hard-boiled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 299,
+        "proteina": 36,
+        "carbohidratos": 32,
+        "grasa": 3
+      },
+      "pred": {
+        "kcal": 299,
+        "proteina": 36,
+        "carbohidratos": 32,
+        "grasa": 3
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 13080,
+      "predicted": [
+        {
+          "nombre": "Quinoa cocida",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 180,
+          "proteina": 7,
+          "carbohidratos": 32,
+          "grasa": 3,
+          "fuente": {
+            "tipo": "usda",
+            "id": 168917,
+            "descripcion": "Quinoa, cooked"
+          }
+        },
+        {
+          "nombre": "Gambas cocidas",
+          "cantidad": "120 g",
+          "gramos": 120,
+          "kcal": 119,
+          "proteina": 29,
+          "carbohidratos": 0,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 175180,
+            "descripcion": "Crustaceans, shrimp, cooked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 180,
+        "proteina": 4,
+        "carbohidratos": 41,
+        "grasa": 0
+      },
+      "pred": {
+        "kcal": 200,
+        "proteina": 3,
+        "carbohidratos": 47,
+        "grasa": 0
+      },
+      "kcalErrPct": 0.1111111111111111,
+      "absErr": {
+        "proteina": 1,
+        "carbohidratos": 6,
+        "grasa": 0
+      },
+      "hits": 0,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 11807,
+      "predicted": [
+        {
+          "nombre": "Boniato asado",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 200,
+          "proteina": 3,
+          "carbohidratos": 47,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169307,
+            "descripcion": "Sweet potato, frozen, cooked, baked, without salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m20",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 120,
+        "proteina": 2,
+        "carbohidratos": 9,
+        "grasa": 9
+      },
+      "pred": {
+        "kcal": 120,
+        "proteina": 2,
+        "carbohidratos": 9,
+        "grasa": 9
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12802,
+      "predicted": [
+        {
+          "nombre": "Chocolate negro 70%",
+          "cantidad": "20 g",
+          "gramos": 20,
+          "kcal": 120,
+          "proteina": 2,
+          "carbohidratos": 9,
+          "grasa": 9,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170273,
+            "descripcion": "Chocolate, dark, 70-85% cacao solids"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m21",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 94,
+        "proteina": 1,
+        "carbohidratos": 22,
+        "grasa": 0
+      },
+      "pred": {
+        "kcal": 94,
+        "proteina": 1,
+        "carbohidratos": 22,
+        "grasa": 0
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 2550,
+      "predicted": [
+        {
+          "nombre": "Zumo de naranja natural",
+          "cantidad": "200 ml",
+          "gramos": 208,
+          "kcal": 94,
+          "proteina": 1,
+          "carbohidratos": 22,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169098,
+            "descripcion": "Orange juice, raw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m22",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 199,
+        "proteina": 9,
+        "carbohidratos": 24,
+        "grasa": 8
+      },
+      "pred": {
+        "kcal": 199,
+        "proteina": 9,
+        "carbohidratos": 24,
+        "grasa": 8
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 2,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 12487,
+      "predicted": [
+        {
+          "nombre": "Yogur natural entero",
+          "cantidad": "250 g",
+          "gramos": 250,
+          "kcal": 153,
+          "proteina": 9,
+          "carbohidratos": 12,
+          "grasa": 8,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171284,
+            "descripcion": "Yogurt, plain, whole milk"
+          }
+        },
+        {
+          "nombre": "Miel",
+          "cantidad": "15 g",
+          "gramos": 15,
+          "kcal": 46,
+          "proteina": 0,
+          "carbohidratos": 12,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169640,
+            "descripcion": "Honey"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m23",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 489,
+        "proteina": 29,
+        "carbohidratos": 9,
+        "grasa": 38
+      },
+      "pred": {
+        "kcal": 489,
+        "proteina": 29,
+        "carbohidratos": 9,
+        "grasa": 38
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 3,
+      "total": 3,
+      "fallback": 0,
+      "nItems": 3,
+      "ms": 35118,
+      "predicted": [
+        {
+          "nombre": "Mozzarella fresca",
+          "cantidad": "125 g",
+          "gramos": 125,
+          "kcal": 374,
+          "proteina": 28,
+          "carbohidratos": 3,
+          "grasa": 28,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170845,
+            "descripcion": "Cheese, mozzarella, whole milk"
+          }
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 27,
+          "proteina": 1,
+          "carbohidratos": 6,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 170457,
+            "descripcion": "Tomatoes, red, ripe, raw, year round average"
+          }
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "10 g",
+          "gramos": 10,
+          "kcal": 88,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 10,
+          "fuente": {
+            "tipo": "usda",
+            "id": 171413,
+            "descripcion": "Oil, olive, salad or cooking"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m24",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 246,
+        "proteina": 5,
+        "carbohidratos": 51,
+        "grasa": 2
+      },
+      "pred": {
+        "kcal": 224,
+        "proteina": 5,
+        "carbohidratos": 47,
+        "grasa": 2
+      },
+      "kcalErrPct": 0.08943089430894309,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 4,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 2378,
+      "predicted": [
+        {
+          "nombre": "Arroz integral cocido",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 224,
+          "proteina": 5,
+          "carbohidratos": 47,
+          "grasa": 2,
+          "fuente": {
+            "tipo": "usda",
+            "id": 168875,
+            "descripcion": "Rice, brown, medium-grain, cooked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m25",
+      "tipo": "unidades",
+      "ref": {
+        "kcal": 62,
+        "proteina": 1,
+        "carbohidratos": 15,
+        "grasa": 0
+      },
+      "pred": {
+        "kcal": 61,
+        "proteina": 1,
+        "carbohidratos": 15,
+        "grasa": 0
+      },
+      "kcalErrPct": 0.016129032258064516,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12672,
+      "predicted": [
+        {
+          "nombre": "Naranja",
+          "cantidad": "1 naranja",
+          "gramos": 130,
+          "kcal": 61,
+          "proteina": 1,
+          "carbohidratos": 15,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "usda",
+            "id": 169097,
+            "descripcion": "Oranges, raw, all commercial varieties"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m26",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 64,
+        "proteina": 1,
+        "carbohidratos": 15,
+        "grasa": 1
+      },
+      "pred": {
+        "kcal": 64,
+        "proteina": 1,
+        "carbohidratos": 15,
+        "grasa": 1
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 13703,
+      "predicted": [
+        {
+          "nombre": "Fresas",
+          "cantidad": "200 g",
+          "gramos": 200,
+          "kcal": 64,
+          "proteina": 1,
+          "carbohidratos": 15,
+          "grasa": 1,
+          "fuente": {
+            "tipo": "usda",
+            "id": 167762,
+            "descripcion": "Strawberries, raw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m27",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 299,
+        "proteina": 18,
+        "carbohidratos": 3,
+        "grasa": 24
+      },
+      "pred": {
+        "kcal": 299,
+        "proteina": 18,
+        "carbohidratos": 3,
+        "grasa": 24
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12775,
+      "predicted": [
+        {
+          "nombre": "Queso fresco",
+          "cantidad": "100 g",
+          "gramos": 100,
+          "kcal": 299,
+          "proteina": 18,
+          "carbohidratos": 3,
+          "grasa": 24,
+          "fuente": {
+            "tipo": "usda",
+            "id": 172223,
+            "descripcion": "Cheese, fresh, queso fresco"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m28",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 224,
+        "proteina": 4,
+        "carbohidratos": 22,
+        "grasa": 14
+      },
+      "pred": {
+        "kcal": 203,
+        "proteina": 4,
+        "carbohidratos": 18,
+        "grasa": 13
+      },
+      "kcalErrPct": 0.09375,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 4,
+        "grasa": 1
+      },
+      "hits": 1,
+      "total": 2,
+      "fallback": 0,
+      "nItems": 2,
+      "ms": 13763,
+      "predicted": [
+        {
+          "nombre": "Pan blanco",
+          "cantidad": "40 g",
+          "gramos": 40,
+          "kcal": 95,
+          "proteina": 4,
+          "carbohidratos": 18,
+          "grasa": 1,
+          "fuente": {
+            "tipo": "usda",
+            "id": 167532,
+            "descripcion": "Bread, white wheat"
+          }
+        },
+        {
+          "nombre": "Mantequilla",
+          "cantidad": "15 g",
+          "gramos": 15,
+          "kcal": 108,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 12,
+          "fuente": {
+            "tipo": "usda",
+            "id": 173410,
+            "descripcion": "Butter, salted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m29",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 191,
+        "proteina": 7,
+        "carbohidratos": 7,
+        "grasa": 16
+      },
+      "pred": {
+        "kcal": 191,
+        "proteina": 7,
+        "carbohidratos": 7,
+        "grasa": 16
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 11198,
+      "predicted": [
+        {
+          "nombre": "Crema de cacahuete",
+          "cantidad": "32 g",
+          "gramos": 32,
+          "kcal": 191,
+          "proteina": 7,
+          "carbohidratos": 7,
+          "grasa": 16,
+          "fuente": {
+            "tipo": "usda",
+            "id": 174266,
+            "descripcion": "Peanut butter, smooth style, with salt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m30",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 174,
+        "proteina": 35,
+        "carbohidratos": 0,
+        "grasa": 3
+      },
+      "pred": {
+        "kcal": 0,
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "kcalErrPct": 1,
+      "absErr": {
+        "proteina": 35,
+        "carbohidratos": 0,
+        "grasa": 3
+      },
+      "hits": 0,
+      "total": 1,
+      "fallback": 1,
+      "nItems": 1,
+      "ms": 12746,
+      "predicted": [
+        {
+          "nombre": "Merluza a la plancha",
+          "cantidad": "150 g",
+          "gramos": 150,
+          "kcal": 0,
+          "proteina": 0,
+          "carbohidratos": 0,
+          "grasa": 0,
+          "fuente": {
+            "tipo": "ia"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m31",
+      "tipo": "gramos",
+      "ref": {
+        "kcal": 64,
+        "proteina": 9,
+        "carbohidratos": 1,
+        "grasa": 2
+      },
+      "pred": {
+        "kcal": 64,
+        "proteina": 9,
+        "carbohidratos": 1,
+        "grasa": 2
+      },
+      "kcalErrPct": 0,
+      "absErr": {
+        "proteina": 0,
+        "carbohidratos": 0,
+        "grasa": 0
+      },
+      "hits": 1,
+      "total": 1,
+      "fallback": 0,
+      "nItems": 1,
+      "ms": 12662,
+      "predicted": [
+        {
+          "nombre": "Pavo en lonchas",
+          "cantidad": "60 g",
+          "gramos": 60,
+          "kcal": 64,
+          "proteina": 9,
+          "carbohidratos": 1,
+          "grasa": 2,
+          "fuente": {
+            "tipo": "usda",
+            "id": 172941,
+            "descripcion": "Turkey breast, sliced, prepackaged"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m32",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199548, Requested 1102. Please try again in 4m40.8s. Need more tokens? Upgrade to Dev Tier today at https://co"
+    },
+    {
+      "id": "m33",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199196, Requested 1033. Please try again in 1m38.928s. Need more tokens? Upgrade to Dev Tier today at https://"
+    },
+    {
+      "id": "m34",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199449, Requested 863. Please try again in 2m14.783999999s. Need more tokens? Upgrade to Dev Tier today at htt"
+    },
+    {
+      "id": "m35",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 200000, Requested 849. Please try again in 6m6.768s. Need more tokens? Upgrade to Dev Tier today at https://co"
+    },
+    {
+      "id": "m36",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199648, Requested 833. Please try again in 3m27.792s. Need more tokens? Upgrade to Dev Tier today at https://c"
+    },
+    {
+      "id": "m37",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199295, Requested 841. Please try again in 58.752s. Need more tokens? Upgrade to Dev Tier today at https://con"
+    },
+    {
+      "id": "m38",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199701, Requested 807. Please try again in 3m39.456s. Need more tokens? Upgrade to Dev Tier today at https://c"
+    },
+    {
+      "id": "m39",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199348, Requested 854. Please try again in 1m27.264s. Need more tokens? Upgrade to Dev Tier today at https://c"
+    },
+    {
+      "id": "m40",
+      "error": "openai 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01j45490kgeyytjtqtbcgwm6bb` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199884, Requested 860. Please try again in 5m21.408s. Need more tokens? Upgrade to Dev Tier today at https://c"
+    }
+  ]
+}
