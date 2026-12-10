@@ -5,7 +5,7 @@
 // Formato de salida (compacto, ~7.800 filas):
 // { source, foods: [[fdc_id, descripción, categoría, kcal, proteína, carbohidratos, grasa], ...] }
 // Todos los valores son por 100 g de alimento.
-import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const NUTRIENTS = { 1008: "kcal", 1003: "p", 1005: "c", 1004: "f" };
@@ -62,6 +62,7 @@ function main(dir) {
     .filter((f) => f.kcal != null && f.p != null && f.f != null)
     .map((f) => [f.id, f.d, f.cat, Math.round(f.kcal), r1(f.p), r1(f.c ?? 0), r1(f.f)])
     .sort((a, b) => a[0] - b[0]);
+  mkdirSync("data", { recursive: true });
   writeFileSync(
     "data/foods.json",
     JSON.stringify({
