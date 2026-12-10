@@ -1,0 +1,14 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm test
+      # Sin LLM: comprueba que el dataset del eval y las métricas cuadran (0 % de error).
+      - run: npm run eval:oracle

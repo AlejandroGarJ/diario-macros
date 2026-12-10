@@ -1,0 +1,12 @@
+{
+  "name": "diario-macros",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "eval": "node eval/run.mjs --mode grounded",
+    "eval:direct": "node eval/run.mjs --mode direct",
+    "eval:oracle": "node eval/run.mjs --mode oracle --out /tmp/oracle.json"
+  }
+}

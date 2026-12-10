@@ -1,0 +1,46 @@
+# Corre el eval con un LLM real y sube los resultados a la rama.
+# Necesita el secreto LLM_API_KEY (key de Groq, gratis) en Settings → Secrets and variables → Actions.
+# Opcional: ANTHROPIC_API_KEY para comparar también con Claude.
+name: Eval
+on:
+  workflow_dispatch:
+  push:
+    paths: [eval/dataset.json, netlify/functions/lib/**, .github/workflows/eval.yml]
+permissions:
+  contents: write
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    env:
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Groq
+        if: env.LLM_API_KEY != ''
+        env: { LLM_PROVIDER: openai }
+        run: |
+          node eval/run.mjs --mode direct --delay 2000
+          node eval/run.mjs --mode grounded --delay 2000
+      - name: Claude
+        if: env.ANTHROPIC_API_KEY != ''
+        env: { LLM_PROVIDER: anthropic }
+        run: |
+          node eval/run.mjs --mode direct
+          node eval/run.mjs --mode grounded
+      - name: Report and commit
+        if: env.LLM_API_KEY != '' || env.ANTHROPIC_API_KEY != ''
+        run: |
+          node eval/report.mjs >> "$GITHUB_STEP_SUMMARY"
+          git add eval/results eval/RESULTS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git commit -m "eval: update results"
+          git pull --rebase
+          git push
