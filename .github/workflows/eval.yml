@@ -8,7 +8,9 @@ on:
     paths: [eval/dataset.json, netlify/functions/lib/**, .github/workflows/eval.yml]
 permissions:
   contents: write
-concurrency: { group: eval-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   eval:
     runs-on: ubuntu-latest
