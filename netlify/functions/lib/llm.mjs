@@ -1,7 +1,8 @@
 // Cliente LLM mínimo para dos proveedores, sin dependencias:
 // - "anthropic": API de Claude (ANTHROPIC_API_KEY, ANTHROPIC_MODEL)
 // - "openai":   cualquier API compatible con OpenAI. Por defecto Groq (gratis):
-//               LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_VISION_MODEL (para fotos).
+//               LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, LLM_VISION_MODEL (para fotos),
+//               LLM_REASONING_EFFORT (gpt-oss: low por defecto) y LLM_FALLBACK_MODEL.
 // Si están las dos keys, se usa LLM_PROVIDER (o Groq si no se indica).
 
 export function llmFromEnv(env = process.env) {
@@ -17,13 +18,31 @@ export function llmFromEnv(env = process.env) {
     return {
       provider,
       model,
-      visionModel: env.LLM_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct",
+      // Llama 4 Scout se retiró de Groq en julio de 2026; Qwen 3.8 27B es el modelo con visión.
+      visionModel: env.LLM_VISION_MODEL || "qwen/qwen3.8-27b",
+      // Cuánto "piensa" gpt-oss antes de responder. Por defecto Groq usa "medium";
+      // con "low" gasta muchos menos tokens de la cuota diaria.
+      reasoningEffort: env.LLM_REASONING_EFFORT || "low",
+      // Si se agota la cuota diaria del modelo principal, la app reintenta con este
+      // (en Groq cada modelo tiene su propia cuota). "none" lo desactiva.
+      fallbackModel: env.LLM_FALLBACK_MODEL === "none" ? null : env.LLM_FALLBACK_MODEL || "qwen/qwen3.8-27b",
       apiKey: env.LLM_API_KEY,
       baseUrl: (env.LLM_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, ""),
     };
   }
   return null;
 }
+
+// Parámetros de razonamiento por familia de modelo (Groq).
+export function reasoning(model, effort) {
+  if (/gpt-oss/.test(model)) return effort ? { reasoning_effort: effort } : {};
+  // Qwen 3.x: "none" = modo instrucción, sin tokens de razonamiento (basta para extraer JSON).
+  if (/qwen3/i.test(model)) return { reasoning_effort: "none" };
+  return {};
+}
+
+// Groq responde 429 tanto por límite por minuto como por día; solo el diario justifica cambiar de modelo.
+export const isDailyLimit = (e) => e instanceof LlmError && e.status === 429 && /per day|\(TPD\)|\(RPD\)/i.test(e.message);
 
 export class LlmError extends Error {
   constructor(status, message) {
@@ -60,6 +79,7 @@ export async function complete(cfg, { prompt, image, maxTokens = 1500 }) {
         max_tokens: maxTokens,
         temperature: 0,
         response_format: { type: "json_object" },
+        ...reasoning(model, cfg.reasoningEffort),
         messages: [{ role: "user", content }],
       }),
     });
