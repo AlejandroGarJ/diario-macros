@@ -1,11 +1,11 @@
 # Corre el eval con un LLM real y sube los resultados a la rama.
 # Necesita el secreto LLM_API_KEY (key de Groq, gratis) en Settings → Secrets and variables → Actions.
 # Opcional: ANTHROPIC_API_KEY para comparar también con Claude.
+# Solo se lanza a mano (Actions → Eval → Run workflow): un eval completo gasta buena parte
+# del límite diario de tokens del plan gratis de Groq, que comparte con la app.
 name: Eval
 on:
   workflow_dispatch:
-  push:
-    paths: [eval/dataset.json, netlify/functions/lib/**, .github/workflows/eval.yml]
 permissions:
   contents: write
 concurrency:
