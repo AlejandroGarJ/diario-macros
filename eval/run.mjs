@@ -33,6 +33,7 @@ if (opt.mode !== "oracle" && !llm) {
   process.exit(2);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+class DailyLimit extends Error {}
 
 async function predict(meal) {
   if (opt.mode === "oracle") return reference(meal, index);
@@ -41,9 +42,12 @@ async function predict(meal) {
       const input = { text: meal.text };
       return opt.mode === "direct" ? await analyzeDirect(input, { llm }) : await analyzeGrounded(input, { llm, index });
     } catch (e) {
-      // Los planes gratis tienen límite por minuto: esperar y reintentar.
+      // Límite diario agotado (plan gratis de Groq): no tiene sentido seguir.
+      if (e instanceof LlmError && e.status === 429 && /per day/i.test(e.message)) throw new DailyLimit(e.message);
+      // Límite por minuto: esperar lo que pide la API y reintentar.
       if (e instanceof LlmError && e.status === 429 && attempt < 5) {
-        await sleep(10_000 * (attempt + 1));
+        const s = Number(/try again in (?:(\d+)m)?([\d.]+)s/i.exec(e.message)?.slice(1).reduce((m, x, j) => (j ? m * 60 + Number(x || 0) : Number(x || 0)), 0));
+        await sleep(Math.max(5_000, (s || 10) * 1000 + 500));
         continue;
       }
       throw e;
@@ -64,6 +68,10 @@ for (const meal of meals) {
   } catch (e) {
     rows.push({ id: meal.id, error: String(e.message || e) });
     console.log(`${meal.id} ERROR ${e.message}`);
+    if (e instanceof DailyLimit) {
+      console.error("Límite diario de tokens del LLM agotado: paro aquí. Vuelve a lanzarlo mañana.");
+      break;
+    }
   }
   if (Number(opt.delay)) await sleep(Number(opt.delay));
 }

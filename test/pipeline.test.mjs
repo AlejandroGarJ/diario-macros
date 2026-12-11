@@ -48,12 +48,13 @@ test("parseExtraction limita gramos y acepta busqueda como texto o lista", () =>
 
 test("resolve descarta ids que no estaban entre los candidatos (alucinados)", () => {
   const items = [
-    { nombre: "Arroz", cantidad: "200 g", gramos: 200, candidates: [{ id: 168878 }], estimacion: { kcal: 1, proteina: 1, carbohidratos: 1, grasa: 1 } },
+    { nombre: "Arroz", cantidad: "200 g", gramos: 200, candidates: [{ id: 168878 }] },
   ];
   const [ok] = resolve(items, [{ i: 0, id: 168878 }], index);
   assert.equal(ok.fuente.tipo, "usda");
   assert.equal(ok.kcal, 260);
-  const [bad] = resolve(items, [{ i: 0, id: 171413 }], index); // existe, pero no era candidato
+  const est = { kcal: 1, proteina: 1, carbohidratos: 1, grasa: 1 };
+  const [bad] = resolve(items, [{ i: 0, id: 171413, estimacion: est }], index); // existe, pero no era candidato
   assert.equal(bad.fuente.tipo, "ia");
   assert.equal(bad.kcal, 1);
 });
@@ -62,11 +63,11 @@ test("analyzeGrounded: los macros salen de la tabla, no del LLM", async () => {
   const prompts = fakeLlm(
     {
       items: [
-        { nombre: "Arroz blanco cocido", cantidad: "200 g", gramos: 200, busqueda: ["rice white cooked"], estimacion: { kcal: 999 } },
-        { nombre: "Jamón ibérico", cantidad: "50 g", gramos: 50, busqueda: ["iberico ham"], estimacion: { kcal: 190, proteina: 15, carbohidratos: 0, grasa: 14 } },
+        { nombre: "Arroz blanco cocido", cantidad: "200 g", gramos: 200, busqueda: ["rice white cooked"] },
+        { nombre: "Jamón ibérico", cantidad: "50 g", gramos: 50, busqueda: ["iberico ham"] },
       ],
     },
-    { choices: [{ i: 0, id: 168878 }, { i: 1, id: null }] },
+    { choices: [{ i: 0, id: 168878 }, { i: 1, id: null, estimacion: { kcal: 190, proteina: 15, carbohidratos: 0, grasa: 14 } }] },
   );
   const out = await analyzeGrounded({ text: "200 g de arroz y 50 g de jamón ibérico" }, { llm, index });
   assert.equal(prompts.length, 2);

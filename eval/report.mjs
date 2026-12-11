@@ -1,11 +1,22 @@
 // Junta eval/results/*.json en una tabla Markdown (eval/RESULTS.md).
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const files = readdirSync("eval/results").filter((f) => f.endsWith(".json"));
-const rows = files
-  .map((f) => JSON.parse(readFileSync(`eval/results/${f}`, "utf8")).summary)
-  .filter((s) => s.mode !== "oracle")
-  .sort((a, b) => a.model.localeCompare(b.model) || a.mode.localeCompare(b.mode));
+import { summarize } from "./score.mjs";
+
+// Para comparar enfoques de forma justa, cada modelo se resume solo sobre las comidas
+// que salieron bien en todos sus enfoques (un error de red o de cuota no cuenta como fallo).
+const runs = readdirSync("eval/results")
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => JSON.parse(readFileSync(`eval/results/${f}`, "utf8")))
+  .filter((r) => r.summary.mode !== "oracle");
+const rows = [];
+for (const model of new Set(runs.map((r) => r.summary.model))) {
+  const mine = runs.filter((r) => r.summary.model === model);
+  const ok = mine.map((r) => new Set(r.rows.filter((x) => !x.error).map((x) => x.id)));
+  const common = [...ok[0]].filter((id) => ok.every((s) => s.has(id)));
+  for (const r of mine) rows.push({ ...r.summary, ...summarize(r.rows.filter((x) => common.includes(x.id))) });
+}
+rows.sort((a, b) => a.model.localeCompare(b.model) || a.mode.localeCompare(b.mode));
 
 const label = { direct: "LLM estima los macros (antes)", grounded: "Tabla USDA + LLM (ahora)" };
 const lines = [
