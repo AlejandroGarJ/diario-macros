@@ -87,7 +87,9 @@ node scripts/build-foods.mjs dir  # regenera data/foods.json desde los CSV de US
 
 ### 3. LLM (gratis con Groq)
 En https://console.groq.com/keys crea una API key (plan gratis). Es la variable `LLM_API_KEY`.
-Para fotos hace falta un modelo con visión (`LLM_VISION_MODEL`); comprueba los disponibles en https://console.groq.com/docs/vision.
+Para fotos hace falta un modelo con visión (`LLM_VISION_MODEL`, por defecto `qwen/qwen3.8-27b`); comprueba los disponibles en https://console.groq.com/docs/vision.
+
+**Cuota gratis de Groq.** Cada modelo tiene su propio límite diario (unos 200k tokens/día en gpt-oss). Para estirarlo: gpt-oss razona con `reasoning_effort: low` (`LLM_REASONING_EFFORT`), los textos repetidos se responden desde una caché sin llamar al LLM, y si se agota la cuota del modelo principal la app reintenta con `LLM_FALLBACK_MODEL` (otro modelo, otra cuota). El eval solo se lanza a mano.
 
 Si prefieres Claude, usa `ANTHROPIC_API_KEY` en su lugar (de pago; con `claude-haiku-5-5` cada cálculo cuesta muy poco).
 
