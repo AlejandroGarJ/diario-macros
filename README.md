@@ -59,7 +59,25 @@ node eval/run.mjs --mode oracle   # sin LLM: comprueba dataset y métricas (lo c
 
 También se puede lanzar desde GitHub: añade el secreto `LLM_API_KEY` en *Settings → Secrets and variables → Actions* y el workflow **Eval** sube los resultados a la rama.
 
-Resultados: [eval/RESULTS.md](eval/RESULTS.md).
+### Resultados (11-12-2026, `openai/gpt-oss-120b` en Groq, 40 comidas)
+
+| | LLM estima los macros (antes) | Tabla USDA + LLM (ahora) |
+|---|---|---|
+| Error medio en kcal | 8,8 % | **3,7 %** |
+| Error mediano en kcal | 3,9 % | **0,3 %** |
+| Comidas a ±10 % en kcal | 70 % | **90 %** |
+| Error medio P / C / G | 2,4 / 1,1 / 1,8 g | **0,9 / 0,9 / 0,7 g** |
+| Alimento USDA correcto | — | 85 % |
+| Alimentos que caen al respaldo de la IA | todos | 3 de 68 |
+
+Lo que se aprende:
+- **Anclar los datos reduce el error a menos de la mitad** y, sobre todo, lo hace estable: en la mediana el resultado coincide con la referencia.
+- **El LLM solo no es reproducible.** El mismo eval con el mismo modelo dio un 5-6 % de error un día y un 8,8 % al siguiente; con la tabla, los números no cambian si elige el mismo alimento.
+- **Los errores que quedan son de elección o de traducción**, no de cálculo: "macarrones" → *macaroni, vegetable*; "nueces" → anacardos; boniato congelado en vez de fresco. Se pueden auditar uno a uno en `eval/results/`.
+- La primera versión del eval destapó dos bugs (respaldo que devolvía 0 kcal y una elección demasiado conservadora) que no habrían salido probando a mano.
+- La latencia del eval (≈10 s de mediana) incluye las esperas por el límite por minuto del plan gratis de Groq; en la app una consulta suelta tarda unos 2-3 s.
+
+Detalle y comparación completa: [eval/RESULTS.md](eval/RESULTS.md).
 
 Limitaciones conocidas: platos y productos muy españoles (jamón ibérico, tortilla de patatas, chorizo) no están en USDA y caen al respaldo de la IA; el peso de las unidades ("1 plátano") lo estima el LLM.
 
