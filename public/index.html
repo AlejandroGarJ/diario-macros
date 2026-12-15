@@ -32,7 +32,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .nav button{width:44px;padding:0;font-size:20px}
 .ghost{font-size:14px;padding:0 12px;color:var(--mut);background:none}
 .ghost:hover:not(:disabled){color:var(--ink)}
-.card,.label,.diet,.bridge,.add{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.card,.label,.diet,.weight,.bridge,.add{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login .card{padding:28px;max-width:420px;width:100%}
@@ -142,6 +142,31 @@ summary:hover{color:var(--brand)}
 .dup input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
 #dmsg{min-height:1.2em;font-size:14px;margin:6px 0 0;color:var(--mut)}
 #dmsg.err{color:var(--acc)}
+/* peso en ayunas */
+.weight{padding:16px 18px;margin-top:16px}
+.wh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.weight h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.wrow{display:flex;gap:8px;align-items:center}
+.wrow .kg{position:relative;flex:1 1 auto}
+.wrow input{width:100%;min-height:44px;padding:0 40px 0 12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.wrow .kg span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none}
+.wrow button{flex:0 0 auto}
+#wdel{padding:0 12px;color:var(--mut);background:none}
+#wdel.sure{border-color:var(--acc);color:var(--acc)}
+#wmsg{min-height:1.2em;font-size:14px;margin:6px 0 0;color:var(--mut)}
+#wmsg.err{color:var(--acc)}
+#wmsg.ok{color:var(--brand);font-weight:600}
+#wchart{display:block;width:100%;height:auto;margin:10px 0 2px}
+#wchart text{fill:var(--mut);font-size:10px;font-family:inherit}
+.wstats{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.wstats b{color:var(--ink);font-variant-numeric:tabular-nums}
+#wlist{list-style:none;margin:10px 0;padding:0;max-height:240px;overflow-y:auto}
+#wlist button{width:100%;min-height:40px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400;font-size:14px;color:var(--mut)}
+#wlist button:hover{color:var(--ink)}
+#wlist button.on{color:var(--ink);background:var(--brand-soft)}
+#wlist b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto}
+#wlist .dif{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
+#wcsv{width:100%;font-size:14px}
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;transition:transform .25s;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0 / .5)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;color:var(--brand);border-color:var(--brand)}
@@ -183,6 +208,21 @@ summary:hover{color:var(--brand)}
         <p id="verdict">Aún no has apuntado nada.</p>
       </div>
       <div class="week" id="week" aria-label="Últimos 7 días (kcal)"></div>
+      <div class="weight" id="weight">
+        <div class="wh"><h3>Peso en ayunas</h3><span class="dmut" id="wday"></span></div>
+        <form class="wrow" id="wform">
+          <label class="kg"><input id="wkg" type="text" inputmode="decimal" maxlength="6" placeholder="78,4" autocomplete="off" aria-label="Peso en ayunas (kg)"><span>kg</span></label>
+          <button class="go" id="wsave" type="submit">Guardar</button>
+          <button type="button" id="wdel" hidden>Borrar</button>
+        </form>
+        <p id="wmsg"></p>
+        <div id="whist" hidden>
+          <svg id="wchart" viewBox="0 0 300 90" role="img" aria-label="Peso de los últimos 30 días"></svg>
+          <div class="wstats"><span>Últimos 30 días</span><span id="wtrend"></span></div>
+          <ul id="wlist" aria-label="Historial de peso"></ul>
+        </div>
+        <button type="button" id="wcsv">Exportar CSV (peso + macros por día)</button>
+      </div>
       <div class="diet" id="diet">
         <h3>Mi dieta</h3>
         <ul id="dietList"><li class="dmut">Cargando…</li></ul>
@@ -360,7 +400,7 @@ function renderWeek(){
     return `<button data-d="${d}" class="${d===cur?'on':''}" aria-label="${esc(nice(d))}: ${v} kcal"><span class="col"><i class="${v>g*1.1?'over':''}" style="height:${h}%"></i></span>${DAYS[new Date(d+'T12:00:00').getDay()]}</button>`;
   }).join('');
 }
-async function go(d){cur=d;editing=null;items=await loadDay(d);render()}
+async function go(d){cur=d;editing=null;wMsg('');items=await loadDay(d);render();renderWeight()}
 
 /* ---------- IA (vía función de Netlify) ---------- */
 function shrink(file){
@@ -581,6 +621,93 @@ $('#dietList').addEventListener('click',async e=>{
   }
 });
 
+/* ---------- peso en ayunas (tabla body_weights, una fila por día) ---------- */
+let weights={};   // {'2026-12-15': 78.4}
+const kgFmt=v=>v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:2});
+const parseKg=v=>{const n=Number(String(v).trim().replace(',','.'));return Number.isFinite(n)?Math.round(n*100)/100:NaN};
+function wMsg(t,cls){const m=$('#wmsg');m.textContent=t;m.className=cls||''}
+const WSQL='Falta crear la tabla: ejecuta supabase/weight.sql en Supabase.';
+const missing=e=>/body_weights|daily_log|schema cache|does not exist/i.test(e&&e.message||'');
+async function loadWeights(){
+  const {data,error}=await sb.from('body_weights').select('day,weight_kg').order('day',{ascending:false}).limit(1000);
+  if(error){console.error(error);wMsg(missing(error)?WSQL:'No se pudo cargar el peso: '+error.message,'err');return}
+  weights={};for(const r of data)weights[r.day]=Number(r.weight_kg);
+}
+function renderWeight(){
+  const w=weights[cur];
+  $('#wday').textContent=nice(cur);
+  if(document.activeElement!==$('#wkg'))$('#wkg').value=w!=null?kgFmt(w):'';
+  $('#wsave').textContent=w!=null?'Actualizar':'Guardar';
+  const del=$('#wdel');del.hidden=w==null;del.classList.remove('sure');del.textContent='Borrar';
+  const days=Object.keys(weights).sort().reverse();
+  $('#whist').hidden=!days.length;
+  if(!days.length)return;
+  $('#wlist').innerHTML=days.slice(0,60).map((d,i)=>{
+    const prev=days[i+1],dif=prev?weights[d]-weights[prev]:null;
+    const ds=dif==null?'':(dif>0?'+':dif<0?'−':'±')+kgFmt(Math.abs(dif));
+    return `<li><button type="button" data-d="${d}" class="${d===cur?'on':''}"><span>${esc(nice(d))}</span><b>${kgFmt(weights[d])} kg</b><span class="dif">${ds}</span></button></li>`;
+  }).join('');
+  renderWeightChart();
+}
+// Línea simple de los últimos 30 días: solo enseña los datos, no predice nada.
+function renderWeightChart(){
+  const W=300,H=90,PL=30,PR=8,PT=8,PB=16,from=shift(today(),-29);
+  const pts=Object.keys(weights).filter(d=>d>=from&&d<=today()).sort().map(d=>[d,weights[d]]);
+  const svg=$('#wchart');
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Sin pesos en los últimos 30 días</text>`;$('#wtrend').textContent='';return}
+  let lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1]));
+  if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
+  const dayN=d=>Math.round((new Date(d+'T12:00:00')-new Date(from+'T12:00:00'))/864e5);
+  const x=d=>PL+dayN(d)/29*(W-PL-PR),y=v=>PT+(hi-v)/(hi-lo)*(H-PT-PB);
+  const line=pts.map(([d,v],i)=>`${i?'L':'M'}${x(d).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  svg.innerHTML=`<line x1="${PL}" x2="${W-PR}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--line)"/><line x1="${PL}" x2="${W-PR}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--line)"/>`+
+    `<text x="${PL-4}" y="${y(hi)+3}" text-anchor="end">${kgFmt(hi)}</text><text x="${PL-4}" y="${y(lo)+3}" text-anchor="end">${kgFmt(lo)}</text>`+
+    `<text x="${PL}" y="${H-3}">${esc(nice(from))}</text><text x="${W-PR}" y="${H-3}" text-anchor="end">Hoy</text>`+
+    `<path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+    pts.map(([d,v])=>`<circle cx="${x(d).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${d===cur?4.5:2.5}" fill="${d===cur?'var(--ink)':'var(--brand)'}"><title>${esc(nice(d))}: ${kgFmt(v)} kg</title></circle>`).join('');
+  const dif=pts.at(-1)[1]-pts[0][1];
+  $('#wtrend').innerHTML=pts.length>1?`${dif>0?'+':dif<0?'−':'±'}${kgFmt(Math.abs(dif))} kg <b>(${pts.length} pesajes)</b>`:'1 pesaje';
+}
+$('#wform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const kg=parseKg($('#wkg').value);
+  if(!(kg>=20&&kg<=400)){wMsg('Escribe tu peso en kg, por ejemplo 78,4.','err');$('#wkg').focus();return}
+  const btn=$('#wsave');btn.disabled=true;
+  const {error}=await sb.from('body_weights').upsert({user_id:user.id,day:cur,weight_kg:kg,updated_at:new Date().toISOString()},{onConflict:'user_id,day'});
+  btn.disabled=false;
+  if(error){console.error(error);wMsg(missing(error)?WSQL:'No se pudo guardar: '+error.message,'err');return}
+  const was=weights[cur];weights[cur]=kg;$('#wkg').blur();renderWeight();
+  wMsg(was!=null?`Peso de ${nice(cur).toLowerCase()} actualizado.`:`Guardado: ${kgFmt(kg)} kg.`,'ok');
+});
+$('#wdel').addEventListener('click',async()=>{
+  const b=$('#wdel');
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Borrar'},4000);return}
+  const {error}=await sb.from('body_weights').delete().eq('day',cur);
+  if(error){wMsg('No se pudo borrar: '+error.message,'err');return}
+  delete weights[cur];renderWeight();wMsg('Peso borrado.');
+});
+$('#wlist').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(b.dataset.d)});
+// CSV con una fila por día (vista daily_log): peso + totales de macros. Es el dataset para analizar fuera.
+$('#wcsv').addEventListener('click',async()=>{
+  const btn=$('#wcsv');btn.disabled=true;wMsg('Preparando CSV…');
+  try{
+    const rows=[];
+    for(let i=0;;i+=1000){
+      const {data,error}=await sb.from('daily_log').select('day,weight_kg,kcal,protein_g,carbs_g,fat_g,items,items_without_macros').order('day').range(i,i+999);
+      if(error)throw error;
+      rows.push(...data);if(data.length<1000)break;
+    }
+    if(!rows.length){wMsg('Aún no hay datos que exportar.');return}
+    const cols=['day','weight_kg','kcal','protein_g','carbs_g','fat_g','items','items_without_macros'];
+    const csv=[cols.join(','),...rows.map(r=>cols.map(c=>r[c]??'').join(','))].join('\n')+'\n';
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`diario-macros-${today()}.csv`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    wMsg(`CSV descargado: ${rows.length} días.`,'ok');
+  }catch(err){console.error(err);wMsg(missing(err)?WSQL:'No se pudo exportar: '+(err.message||err),'err')}
+  finally{btn.disabled=false}
+});
+
 async function show(session){
   const u=session&&session.user;
   if(u&&user&&u.id===user.id)return;
@@ -590,7 +717,7 @@ async function show(session){
   const meta=user.user_metadata||{};
   $('#email').textContent=meta.full_name||user.email||'';
   if(meta.avatar_url&&/^https:\/\//.test(meta.avatar_url)){$('#avatar').src=meta.avatar_url;$('#avatar').hidden=false}
-  await loadGoals();await loadWeek();await go(today());loadDiet();
+  await loadGoals();await loadWeek();await loadWeights();await go(today());loadDiet();
 }
 
 (async()=>{

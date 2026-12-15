@@ -14,6 +14,7 @@ netlify/functions/config.mjs        ← entrega al navegador la URL y la anon ke
 data/foods.json                     ← tabla USDA (la genera scripts/build-foods.mjs)
 eval/                               ← dataset, métricas y resultados del eval
 supabase/schema.sql                 ← tablas + seguridad por usuario (RLS)
+supabase/weight.sql                 ← peso diario en ayunas + vista daily_log (dataset por día)
 netlify.toml                        ← /api/* → funciones
 ```
 
@@ -63,6 +64,16 @@ Resultados: [eval/RESULTS.md](eval/RESULTS.md).
 
 Limitaciones conocidas: platos y productos muy españoles (jamón ibérico, tortilla de patatas, chorizo) no están en USDA y caen al respaldo de la IA; el peso de las unidades ("1 plátano") lo estima el LLM.
 
+## Peso diario en ayunas
+
+Cada día puedes apuntar tu peso en ayunas (tarjeta **Peso en ayunas**, debajo de la semana). Va ligado al día que tengas seleccionado, así que para corregir un día anterior basta con ir a ese día. Guardar otra vez el mismo día sustituye el valor.
+
+- **Tabla `body_weights`**: una fila por usuario y día (clave primaria `user_id, day`), peso en kg con dos decimales (20–400), RLS como el resto.
+- **Vista `daily_log`**: una fila por día con `weight_kg`, `kcal`, `protein_g`, `carbs_g`, `fat_g`, `items` e `items_without_macros`. Los días sin comida apuntada tienen los macros a `null` (no es lo mismo que comer 0 kcal), y `items_without_macros` sirve para descartar días incompletos. Usa `security_invoker`, así que respeta el RLS.
+- **Exportar CSV**: el botón de la tarjeta descarga esa vista entera (`diario-macros-AAAA-MM-DD.csv`). También se puede consultar en Supabase con `select * from daily_log order by day;`.
+
+La app solo guarda y enseña los datos; no hay ningún modelo de predicción.
+
 ## Desarrollo
 
 ```bash
@@ -74,7 +85,7 @@ node scripts/build-foods.mjs dir  # regenera data/foods.json desde los CSV de US
 
 ### 1. Supabase
 1. Crea un proyecto en https://supabase.com (región: Europa).
-2. **SQL Editor → New query**: pega `supabase/schema.sql` y ejecútalo. Después haz lo mismo con `supabase/storage.sql` (bucket privado para los PDF de dieta).
+2. **SQL Editor → New query**: pega `supabase/schema.sql` y ejecútalo. Después haz lo mismo con `supabase/storage.sql` (bucket privado para los PDF de dieta) y con `supabase/weight.sql` (peso diario).
 3. **Project Settings → API**: apunta la **Project URL** y la **anon public key**.
 
 ### 2. Google (credenciales OAuth)
