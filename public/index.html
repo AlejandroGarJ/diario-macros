@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <title>Diario de macros</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 [hidden]{display:none!important}
 .band{padding:0 max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px 0;margin-bottom:24px;border-bottom:1px solid var(--line)}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:20px 0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+header .who{justify-self:end}
 h1{font-weight:800;font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
 h1::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
 .nav{display:flex;align-items:center;gap:6px}
@@ -120,9 +121,21 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
 #bmsg{min-height:1.5em;font-size:14px;margin:8px 0 0;color:var(--mut)}
 #bmsg.err{color:var(--acc)}
 #bmsg.ok{color:var(--brand);font-weight:600}
-details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
-summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
-summary:hover{color:var(--brand)}
+/* secciones */
+.tabs{display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:3px}
+.tabs button{min-height:40px;border:0;background:none;color:var(--mut);border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 18px}
+.tabs button span{font-size:15px;filter:grayscale(1);opacity:.7}
+.tabs button.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.tabs button.on span{filter:none;opacity:1}
+.daybar{display:flex;justify-content:center;margin:0 0 20px}
+.view.narrow{max-width:760px;margin:0 auto}
+.view.narrow>.weight,.view.narrow>.diet{margin-top:0;padding:20px 22px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.lh h2{margin:0}
+.lh .ghost{min-height:36px;border:1px solid var(--line)}
+#goalsBtn[aria-expanded=true]{color:var(--brand);border-color:var(--brand)}
+.goalsbox{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0}
+.goalsbox .sub{margin:0 0 8px}
 .goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .diet{padding:16px 18px;margin-top:16px}
 .diet h3{margin:0 0 6px;font-size:16px;font-weight:700}
@@ -157,7 +170,7 @@ summary:hover{color:var(--brand)}
 #wmsg.err{color:var(--acc)}
 #wmsg.ok{color:var(--brand);font-weight:600}
 #wchart{display:block;width:100%;height:auto;margin:10px 0 2px}
-#wchart text{fill:var(--mut);font-size:10px;font-family:inherit}
+#wchart text{fill:var(--mut);font-size:12px;font-family:inherit}
 .wstats{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
 .wstats b{color:var(--ink);font-variant-numeric:tabular-nums}
 #wlist{list-style:none;margin:10px 0;padding:0;max-height:240px;overflow-y:auto}
@@ -171,6 +184,15 @@ summary:hover{color:var(--brand)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;color:var(--brand);border-color:var(--brand)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){header{grid-template-columns:1fr auto}header .tabs{grid-column:1/-1;grid-row:2;justify-self:center}}
+@media(max-width:600px){
+  header{grid-template-columns:1fr auto;padding:14px 0}
+  .band{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  header .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;grid-row:auto;justify-self:stretch;border-radius:0;border-width:1px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgb(18 18 18 / .96);backdrop-filter:blur(8px)}
+  .tabs button{flex:1;flex-direction:column;gap:2px;font-size:12px;min-height:52px;padding:0}
+  .tabs button span{font-size:18px}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 @media(max-width:600px){.it{grid-template-columns:minmax(0,1fr) auto}.nums{grid-column:1/-1;justify-content:flex-start}.goals,.ed,.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav b{min-width:7.5em}.who span{display:none}}
 @media(prefers-reduced-motion:reduce){.bar i,#toast{transition:none}}
 </style>
@@ -190,57 +212,45 @@ summary:hover{color:var(--brand)}
 <main class="band" id="appView" hidden>
   <header>
     <h1>Diario de macros</h1>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-t="diario" aria-controls="tab-diario"><span aria-hidden="true">🍽</span>Diario</button>
+      <button type="button" role="tab" data-t="peso" aria-controls="tab-peso"><span aria-hidden="true">⚖</span>Peso</button>
+      <button type="button" role="tab" data-t="dieta" aria-controls="tab-dieta"><span aria-hidden="true">📄</span>Dieta</button>
+    </nav>
+    <div class="who"><img id="avatar" alt="" hidden><span id="email"></span><button class="ghost" id="logout">Salir</button></div>
+  </header>
+
+  <div class="daybar" id="daybar">
     <div class="nav">
       <button id="prev" aria-label="Día anterior">‹</button>
       <b id="dlabel">Hoy</b>
       <button id="next" aria-label="Día siguiente">›</button>
     </div>
-    <div class="who"><img id="avatar" alt="" hidden><span id="email"></span><button class="ghost" id="logout">Salir</button></div>
-  </header>
+  </div>
 
-  <div class="grid">
-    <aside>
+  <section class="view" id="tab-diario" role="tabpanel">
+    <div class="grid">
+      <aside>
       <div class="label" aria-live="polite">
-        <h2>Información nutricional</h2>
+        <div class="lh"><h2>Información nutricional</h2><button type="button" class="ghost" id="goalsBtn" aria-expanded="false" aria-controls="goalsBox">Objetivos</button></div>
         <p class="sub" id="dsub">Total del día frente a tu objetivo</p>
+        <div class="goalsbox" id="goalsBox" hidden>
+          <p class="sub">Tus objetivos diarios. Se guardan al cambiar cada número.</p>
+          <div class="goals">
+            <div><label for="gk">Kcal</label><input id="gk" type="number" inputmode="numeric" min="0"></div>
+            <div><label for="gp">Proteína (g)</label><input id="gp" type="number" inputmode="numeric" min="0"></div>
+            <div><label for="gc">Carbos (g)</label><input id="gc" type="number" inputmode="numeric" min="0"></div>
+            <div><label for="gf">Grasa (g)</label><input id="gf" type="number" inputmode="numeric" min="0"></div>
+          </div>
+        </div>
         <div class="rule"></div>
         <div id="bars"></div>
         <p id="verdict">Aún no has apuntado nada.</p>
       </div>
-      <div class="week" id="week" aria-label="Últimos 7 días (kcal)"></div>
-      <div class="weight" id="weight">
-        <div class="wh"><h3>Peso en ayunas</h3><span class="dmut" id="wday"></span></div>
-        <form class="wrow" id="wform">
-          <label class="kg"><input id="wkg" type="text" inputmode="decimal" maxlength="6" placeholder="78,4" autocomplete="off" aria-label="Peso en ayunas (kg)"><span>kg</span></label>
-          <button class="go" id="wsave" type="submit">Guardar</button>
-          <button type="button" id="wdel" hidden>Borrar</button>
-        </form>
-        <p id="wmsg"></p>
-        <div id="whist" hidden>
-          <svg id="wchart" viewBox="0 0 300 90" role="img" aria-label="Peso de los últimos 30 días"></svg>
-          <div class="wstats"><span>Últimos 30 días</span><span id="wtrend"></span></div>
-          <ul id="wlist" aria-label="Historial de peso"></ul>
-        </div>
-        <button type="button" id="wcsv">Exportar CSV (peso + macros por día)</button>
-      </div>
-      <div class="diet" id="diet">
-        <h3>Mi dieta</h3>
-        <ul id="dietList"><li class="dmut">Cargando…</li></ul>
-        <label class="dup"><input type="file" id="dietFile" accept="application/pdf,.pdf"><span>Subir PDF</span></label>
-        <p id="dmsg"></p>
-      </div>
-      <details>
-        <summary>Objetivos diarios</summary>
-        <div class="goals">
-          <div><label for="gk">Kcal</label><input id="gk" type="number" inputmode="numeric" min="0"></div>
-          <div><label for="gp">Proteína (g)</label><input id="gp" type="number" inputmode="numeric" min="0"></div>
-          <div><label for="gc">Carbohidratos (g)</label><input id="gc" type="number" inputmode="numeric" min="0"></div>
-          <div><label for="gf">Grasa (g)</label><input id="gf" type="number" inputmode="numeric" min="0"></div>
-        </div>
-      </details>
-    </aside>
+        <div class="week" id="week" aria-label="Últimos 7 días (kcal)"></div>
+      </aside>
 
-    <section>
+      <section>
       <div class="add">
         <div class="top">
           <div class="modes" id="modes" role="tablist" aria-label="Forma de añadir">
@@ -289,8 +299,36 @@ summary:hover{color:var(--brand)}
         </div>
         <p id="bmsg"></p>
       </div>
-    </section>
-  </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="view narrow" id="tab-peso" role="tabpanel" hidden>
+      <div class="weight" id="weight">
+        <div class="wh"><h3>Peso en ayunas</h3><span class="dmut" id="wday"></span></div>
+        <form class="wrow" id="wform">
+          <label class="kg"><input id="wkg" type="text" inputmode="decimal" maxlength="6" placeholder="78,4" autocomplete="off" aria-label="Peso en ayunas (kg)"><span>kg</span></label>
+          <button class="go" id="wsave" type="submit">Guardar</button>
+          <button type="button" id="wdel" hidden>Borrar</button>
+        </form>
+        <p id="wmsg"></p>
+        <div id="whist" hidden>
+          <svg id="wchart" viewBox="0 0 600 200" role="img" aria-label="Peso de los últimos 30 días"></svg>
+          <div class="wstats"><span>Últimos 30 días</span><span id="wtrend"></span></div>
+          <ul id="wlist" aria-label="Historial de peso"></ul>
+        </div>
+        <button type="button" id="wcsv">Exportar CSV (peso + macros por día)</button>
+      </div>
+  </section>
+
+  <section class="view narrow" id="tab-dieta" role="tabpanel" hidden>
+      <div class="diet" id="diet">
+        <h3>Mi dieta</h3>
+        <ul id="dietList"><li class="dmut">Cargando…</li></ul>
+        <label class="dup"><input type="file" id="dietFile" accept="application/pdf,.pdf"><span>Subir PDF</span></label>
+        <p id="dmsg"></p>
+      </div>
+  </section>
 </main>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 
@@ -371,6 +409,8 @@ function render(){
   const np=items.filter(pending).length;
   $('#verdict').textContent=!items.length?'Aún no has apuntado nada.':(hit===4?'Los 4 objetivos alcanzados. Buen día.':`${hit} de 4 objetivos alcanzados`)+(np?` · ${np} sin macros`:'');
   $('#copyAi').textContent=np?`Copiar ${np} para la IA`:'Copiar para la IA';
+  // El puente con tu IA solo aparece cuando hay alimentos sin macros (o si ya estás pegando una respuesta).
+  $('#bridge').hidden=!np&&$('#pastePanel').hidden;
 
   const groups=MEALS.map(m=>[m,items.filter(i=>i.meal===m)]).filter(g=>g[1].length);
   $('#log').innerHTML=groups.length?groups.map(([m,l])=>{
@@ -540,7 +580,7 @@ $('#applyAi').addEventListener('click',async()=>{
   }
   btn.disabled=false;btn.textContent='Rellenar macros';
   render();await loadWeek();renderWeek();
-  if(ok){$('#aiReply').value='';$('#pastePanel').hidden=true}
+  if(ok){$('#aiReply').value='';$('#pastePanel').hidden=true;render()}
   bMsg(ok?`Macros rellenados en ${ok} alimento${ok>1?'s':''}.${miss?` ${miss} no se han encontrado.`:''}`:'No se ha rellenado ninguno: revisa que la respuesta tenga los mismos id.',ok?'ok':'err');
 });
 function setMode(m){
@@ -651,7 +691,9 @@ function renderWeight(){
 }
 // Línea simple de los últimos 30 días: solo enseña los datos, no predice nada.
 function renderWeightChart(){
-  const W=300,H=90,PL=30,PR=8,PT=8,PB=16,from=shift(today(),-29);
+  const svg0=$('#wchart');if(!svg0.clientWidth)return;   // pestaña oculta: se dibuja al abrirla
+  const W=Math.round(svg0.clientWidth),H=Math.max(130,Math.min(200,Math.round(W*.3))),PL=40,PR=10,PT=10,PB=20,from=shift(today(),-29);
+  svg0.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const pts=Object.keys(weights).filter(d=>d>=from&&d<=today()).sort().map(d=>[d,weights[d]]);
   const svg=$('#wchart');
   if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Sin pesos en los últimos 30 días</text>`;$('#wtrend').textContent='';return}
@@ -707,6 +749,23 @@ $('#wcsv').addEventListener('click',async()=>{
   }catch(err){console.error(err);wMsg(missing(err)?WSQL:'No se pudo exportar: '+(err.message||err),'err')}
   finally{btn.disabled=false}
 });
+
+/* ---------- secciones: Diario / Peso / Dieta ---------- */
+const TABS=['diario','peso','dieta'];
+function setTab(t,push){
+  if(!TABS.includes(t))t='diario';
+  for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}
+  for(const x of TABS)$('#tab-'+x).hidden=x!==t;
+  $('#daybar').hidden=t==='dieta';
+  if(push!==false&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  if(t==='peso'&&sb&&user)renderWeight();
+  window.scrollTo(0,0);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t)});
+window.addEventListener('hashchange',()=>setTab(location.hash.slice(1),false));
+let rsT=0;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(!$('#tab-peso').hidden)renderWeightChart()},150)});
+setTab(location.hash.slice(1),false);
+$('#goalsBtn').addEventListener('click',()=>{const box=$('#goalsBox'),open=box.hidden;box.hidden=!open;$('#goalsBtn').setAttribute('aria-expanded',open);if(open)$('#gk').focus()});
 
 async function show(session){
   const u=session&&session.user;
