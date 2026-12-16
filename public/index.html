@@ -188,6 +188,54 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
 .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .mrow b{font-size:18px;font-variant-numeric:tabular-nums}
 #mgoalnow{margin:8px 0 0}
+/* semana: rutina + gasto energético (public/rutina.js) */
+.sem{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.sem h3{margin:0 0 8px;font-size:16px;font-weight:700}
+#sNote{margin:0 0 10px}
+.swk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sd{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:180px}
+.sd.on{border-color:var(--brand)}
+.sd header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-weight:700;font-size:14px}
+.sd header span{color:var(--mut);font-weight:400;font-size:12px}
+.sa{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--brand);font-size:13px}
+.sa.ev{border-left-color:#ffb547}
+.sa.off{opacity:.45;border-left-color:var(--mut)}
+.sa.off .st{text-decoration:line-through}
+.sa button{min-height:0;border:0;background:none;border-radius:8px}
+.sa .sb{padding:6px 4px 6px 8px;text-align:left;font-weight:400;display:block;width:100%}
+.sa .st{display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.sa .sx{padding:6px 8px;color:var(--mut);font-size:13px;min-height:32px}
+.sa .sx:hover{color:var(--ink)}
+.sd .sadd{margin-top:auto;min-height:34px;font-size:13px;color:var(--mut);background:none;border-style:dashed}
+.sd .sadd:hover{color:var(--brand);border-color:var(--brand)}
+.sfoot{border-top:1px solid var(--line);padding-top:6px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sfoot b{display:block;color:var(--ink);font-size:15px}
+.sfoot .up{color:var(--brand)}
+.sgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px;align-items:start}
+.sgrid .modes{display:inline-flex;margin-bottom:10px}
+.sdays{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(7,minmax(0,52px));gap:6px}
+.sdays legend{grid-column:1/-1;font-size:13px;color:var(--mut);margin-bottom:4px;padding:0}
+.sdays label{position:relative}
+.sdays input{position:absolute;opacity:0;width:1px;height:1px}
+.sdays span{display:grid;place-items:center;width:100%;height:44px;border:1px solid var(--line);border-radius:var(--r);font-weight:700;cursor:pointer;color:var(--mut)}
+.sdays input:checked+span{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.sdays input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.sfield{margin-bottom:10px}
+.sfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sfields .wide{grid-column:1/-1}
+.sfield label,.sfields label{font-size:13px;color:var(--mut);display:block;margin-bottom:2px}
+.sfield input,.sfields input,.sfields select{width:100%;min-height:44px;padding:0 10px}
+#sMsg,#pMsg{min-height:1.2em;font-size:14px;margin:8px 0 0;color:var(--mut)}
+#sMsg.err,#pMsg.err{color:var(--acc)}
+#sMsg.ok{color:var(--brand);font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand);flex:0 0 auto}
+.chk .dmut{display:block;font-weight:400;font-size:13px}
+#adj{color:var(--brand);font-weight:600}
+@media(max-width:1000px){.swk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.swk{grid-template-columns:minmax(0,1fr)}.sd{min-height:0}}
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;transition:transform .25s;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0 / .5)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;color:var(--brand);border-color:var(--brand)}
@@ -222,6 +270,7 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
     <h1>Diario de macros</h1>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones">
       <button type="button" role="tab" data-t="diario" aria-controls="tab-diario"><span aria-hidden="true">🍽</span>Diario</button>
+      <button type="button" role="tab" data-t="semana" aria-controls="tab-semana"><span aria-hidden="true">📅</span>Semana</button>
       <button type="button" role="tab" data-t="peso" aria-controls="tab-peso"><span aria-hidden="true">⚖</span>Peso</button>
       <button type="button" role="tab" data-t="dieta" aria-controls="tab-dieta"><span aria-hidden="true">📄</span>Dieta</button>
     </nav>
@@ -242,6 +291,7 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
       <div class="label" aria-live="polite">
         <div class="lh"><h2>Información nutricional</h2><button type="button" class="ghost" id="goalsBtn" aria-expanded="false" aria-controls="goalsBox">Objetivos</button></div>
         <p class="sub" id="dsub">Total del día frente a tu objetivo</p>
+        <p class="sub" id="adj" hidden></p>
         <div class="goalsbox" id="goalsBox" hidden>
           <p class="sub">Tus objetivos diarios. Se guardan al cambiar cada número.</p>
           <div class="goals">
@@ -308,6 +358,46 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
         <p id="bmsg"></p>
       </div>
       </section>
+    </div>
+  </section>
+
+  <section class="view" id="tab-semana" role="tabpanel" hidden>
+    <div class="sem">
+      <div class="wh"><h3>Tu semana</h3><span class="dmut" id="sRange"></span></div>
+      <p class="dmut" id="sNote"></p>
+      <div class="swk" id="sWeek" aria-live="polite"></div>
+    </div>
+    <div class="sgrid">
+      <form class="sem" id="sForm" novalidate>
+        <div class="wh"><h3 id="sFormTitle">Añadir actividad</h3><button type="button" class="ghost" id="sCancel" hidden>Cancelar</button></div>
+        <div class="modes" id="sModes" role="tablist" aria-label="Cuándo se repite">
+          <button type="button" role="tab" data-s="rutina" class="on" aria-selected="true">Cada semana</button>
+          <button type="button" role="tab" data-s="evento" aria-selected="false">Solo un día</button>
+        </div>
+        <fieldset class="sdays" id="sDays"><legend>Días</legend></fieldset>
+        <div class="sfield" id="sDayBox" hidden><label for="sDay">Día</label><input type="date" id="sDay"></div>
+        <div class="sfields">
+          <div><label for="sStart">Empieza</label><input type="time" id="sStart" value="18:00" step="300"></div>
+          <div><label for="sEnd">Termina</label><input type="time" id="sEnd" value="20:00" step="300"></div>
+          <div><label for="sKind">Actividad</label><select id="sKind"></select></div>
+          <div><label for="sInt">Intensidad</label><select id="sInt"><option value="suave">Suave</option><option value="media" selected>Media</option><option value="intensa">Intensa</option></select></div>
+          <div class="wide"><label for="sTitle">Nombre <span class="dmut">(opcional)</span></label><input id="sTitle" maxlength="60" placeholder="Pierna, placajes, partido vs. Alcobendas…" autocomplete="off"></div>
+        </div>
+        <div class="addrow"><button class="go" id="sSave" type="submit">Añadir a la rutina</button><button type="button" id="sDel" hidden>Borrar de la rutina</button></div>
+        <p id="sMsg"></p>
+      </form>
+      <form class="sem" id="pForm" novalidate>
+        <h3>Tus datos para el gasto</h3>
+        <p class="dmut">Con esto se calcula tu metabolismo basal. El peso sale de la pestaña Peso.</p>
+        <div class="sfields">
+          <div><label for="pSex">Sexo</label><select id="pSex"><option value="">—</option><option value="m">Hombre</option><option value="f">Mujer</option></select></div>
+          <div><label for="pYear">Año de nacimiento</label><input id="pYear" type="number" inputmode="numeric" min="1920" max="2020" placeholder="1999"></div>
+          <div><label for="pHeight">Altura (cm)</label><input id="pHeight" type="number" inputmode="numeric" min="120" max="230" placeholder="182"></div>
+          <div><label for="pFactor">Sin contar el deporte</label><select id="pFactor"></select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="pAdjust" checked><span>Ajustar el objetivo de cada día a la rutina <span class="dmut">(tu objetivo de kcal es la media de la semana: los días de entreno suben los hidratos y los de descanso bajan)</span></span></label>
+        <p id="pMsg" class="dmut"></p>
+      </form>
     </div>
   </section>
 
@@ -423,7 +513,8 @@ async function loadWeek(){
 
 /* ---------- render ---------- */
 function render(){
-  const t=totals(items);
+  const t=totals(items),goals=dayGoals(cur);
+  renderAdj(goals);
   $('#dlabel').textContent=nice(cur);
   $('#next').disabled=cur>=today();
   $('#dsub').textContent=cur===today()?'Total de hoy frente a tu objetivo':'Total del '+new Date(cur+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long'});
@@ -462,13 +553,12 @@ function row(i){
 }
 function renderWeek(){
   weekKcal[cur]=totals(items).k;
-  const g=goals.k||1;
   $('#week').innerHTML=[...Array(7)].map((_,n)=>{
-    const d=shift(today(),n-6),v=weekKcal[d]||0,h=Math.min(100,v/g*100);
+    const d=shift(today(),n-6),v=weekKcal[d]||0,g=dayGoals(d).k||1,h=Math.min(100,v/g*100);
     return `<button data-d="${d}" class="${d===cur?'on':''}" aria-label="${esc(nice(d))}: ${v} kcal"><span class="col"><i class="${v>g*1.1?'over':''}" style="height:${h}%"></i></span>${DAYS[new Date(d+'T12:00:00').getDay()]}</button>`;
   }).join('');
 }
-async function go(d){cur=d;editing=null;wMsg('');items=await loadDay(d);render();renderWeight()}
+async function go(d){cur=d;editing=null;wMsg('');await ensureEvents(d);items=await loadDay(d);render();renderWeight();if(!$('#tab-semana').hidden)renderSemana()}
 
 /* ---------- IA (vía función de Netlify) ---------- */
 function shrink(file){
@@ -818,8 +908,172 @@ function renderPlan(mod){
 }
 $('#mgoal').addEventListener('change',async()=>{if(mRes&&mRes.estado==='ok')renderPlan(await modelo)});
 
-/* ---------- secciones: Diario / Peso / Dieta ---------- */
-const TABS=['diario','peso','dieta'];
+/* ---------- semana: rutina, eventos y gasto energético (public/rutina.js) ---------- */
+const RSQL='Falta crear las tablas: ejecuta supabase/routine.sql en Supabase.';
+let rut=null,perfil=null,bloques=[],eventos=[],evRange='',sEdit=null,sMode='rutina',rutOk=true;
+const DLET=['L','M','X','J','V','S','D'];
+const hm=t=>String(t||'').slice(0,5);
+const kfmt=n=>n==null?'—':Math.round(n).toLocaleString('es-ES');
+function sMsg(t,c){const m=$('#sMsg');m.textContent=t||'';m.className=c||''}
+// Peso para el gasto: el último pesaje hasta ese día (o el más antiguo si es anterior a todos).
+function pesoPara(d){
+  const ds=Object.keys(weights).sort();if(!ds.length)return null;
+  let w=weights[ds[0]];for(const x of ds){if(x<=d)w=weights[x];else break}
+  return w;
+}
+const ctxDe=d=>({perfil,pesoKg:pesoPara(d),bloques,eventos});
+// Objetivo del día: el tuyo, o ajustado a la rutina si lo tienes activado.
+function dayGoals(d){
+  if(!rut||!perfil?.adjust_goals||!bloques.length||!pesoPara(d))return{...goals,delta:0};
+  return rut.objetivoAjustado(goals,d,ctxDe(d));
+}
+function renderAdj(g){
+  const el=$('#adj');
+  if(!g.delta){el.hidden=true;return}
+  const acts=rut.actividadesDelDia(cur,bloques,eventos).map(a=>rut.ACTIVIDADES[a.kind].nombre.split(' (')[0].toLowerCase());
+  el.textContent=g.delta>0?`Objetivo ajustado a tu rutina: +${kfmt(g.delta)} kcal en hidratos (${acts.join(' + ')}).`:`Objetivo ajustado a tu rutina: ${kfmt(g.delta)} kcal en hidratos (día ${acts.length?'suave':'de descanso'}).`;
+  el.hidden=false;
+}
+async function loadRoutine(){
+  try{rut=await import('/rutina.js')}catch(e){console.error(e);return}
+  const [p,b]=await Promise.all([sb.from('athlete_profile').select('*').maybeSingle(),sb.from('routine_blocks').select('*').order('weekday').order('start_time')]);
+  if(p.error||b.error){const e=p.error||b.error;console.error(e);rutOk=false;$('#sNote').textContent=missing(e)?RSQL:'No se pudo cargar la rutina: '+e.message;return}
+  rutOk=true;perfil=p.data||{sex:null,birth_year:null,height_cm:null,activity_factor:1.35,adjust_goals:true,_new:true};
+  bloques=b.data;fillProfile();
+}
+// Eventos de la semana que se ve y de los últimos 7 días (barras del Diario).
+async function ensureEvents(d){
+  if(!rut||!rutOk)return;
+  const from=[rut.lunesDe(d),shift(today(),-6)].sort()[0],to=[rut.sumarDias(rut.lunesDe(d),6),today()].sort()[1];
+  if(evRange&&evRange.split('|')[0]<=from&&evRange.split('|')[1]>=to)return;
+  const {data,error}=await sb.from('calendar_events').select('*').gte('day',from).lte('day',to);
+  if(error){console.error(error);return}
+  eventos=data;evRange=from+'|'+to;
+}
+function fillProfile(){
+  $('#pFactor').innerHTML=rut.FACTORES_BASE.map(f=>`<option value="${f.v}">${esc(f.nombre)} (×${String(f.v).replace('.',',')})</option>`).join('');
+  $('#pSex').value=perfil.sex||'';$('#pYear').value=perfil.birth_year||'';$('#pHeight').value=perfil.height_cm||'';
+  $('#pFactor').value=String(Number(perfil.activity_factor||1.35));$('#pAdjust').checked=perfil.adjust_goals!==false;
+  profileNote();
+}
+function profileNote(){
+  const w=pesoPara(today()),b=rut.basal(perfil,w,Number(today().slice(0,4)));
+  const m=$('#pMsg');m.className='dmut';
+  m.textContent=!w?'Apunta tu peso en la pestaña Peso para calcular las kcal.':b==null?'Rellena sexo, año y altura para ver tu gasto total.':
+    `Basal ≈ ${kfmt(b)} kcal · sin deporte ≈ ${kfmt(b*perfil.activity_factor)} kcal/día (con ${String(w).replace('.',',')} kg).`;
+}
+async function saveProfile(){
+  const row={user_id:user.id,sex:$('#pSex').value||null,birth_year:Number($('#pYear').value)||null,height_cm:Number($('#pHeight').value)||null,
+    activity_factor:Number($('#pFactor').value)||1.35,adjust_goals:$('#pAdjust').checked,updated_at:new Date().toISOString()};
+  const {data,error}=await sb.from('athlete_profile').upsert(row).select().single();
+  if(error){$('#pMsg').textContent=missing(error)?RSQL:'No se pudo guardar: '+error.message;$('#pMsg').className='err';return}
+  perfil=data;profileNote();renderSemana();render();
+}
+for(const id of ['pSex','pYear','pHeight','pFactor','pAdjust'])$('#'+id).addEventListener('change',saveProfile);
+
+function actHtml(a,d,off){
+  const A=rut.ACTIVIDADES[a.kind]||rut.ACTIVIDADES.otro,ev=a.origin==='evento';
+  const t=a.title||A.nombre.split(' (')[0],kc=a.kcal!=null?` · ${kfmt(a.kcal)} kcal`:'';
+  const x=off?`<button type="button" class="sx" data-a="restore" data-id="${esc(off)}" aria-label="Recuperar ${esc(t)} este día" title="Recuperar este día">↺</button>`:
+    ev?`<button type="button" class="sx" data-a="delev" data-id="${esc(a.id)}" aria-label="Borrar ${esc(t)}" title="Borrar">✕</button>`:
+    `<button type="button" class="sx" data-a="skip" data-id="${esc(a.id)}" data-d="${d}" aria-label="Este día no: ${esc(t)}" title="Este día no lo hago">✕</button>`;
+  return `<div class="sa${ev?' ev':''}${off?' off':''}"><button type="button" class="sb" data-a="edit" data-id="${esc(a.id)}" data-o="${ev?'evento':'rutina'}" ${off?'disabled':''}><span class="st">${A.icono} ${esc(t)}</span><small>${hm(a.start_time)}–${hm(a.end_time)} · ${esc(a.intensity)}${off?'':kc}</small></button>${x}</div>`;
+}
+function renderSemana(){
+  if(!rut){$('#sNote').textContent='Cargando…';return}
+  if(!rutOk)return;
+  const lun=rut.lunesDe(cur),dom=rut.sumarDias(lun,6);
+  $('#sRange').textContent=new Date(lun+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' – '+new Date(dom+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  const sem=rut.gastoSemana(cur,ctxDe(cur));
+  $('#sWeek').innerHTML=sem.map((g,i)=>{
+    const d=g.day,skips=eventos.filter(e=>e.day===d&&e.skip_block_id);
+    const offs=skips.map(e=>({b:bloques.find(b=>b.id===e.skip_block_id),e})).filter(x=>x.b);
+    const list=[...g.actividades.map(a=>({a,off:null})),...offs.map(x=>({a:{...x.b,origin:'rutina'},off:x.e.id}))]
+      .sort((x,y)=>rut.aMin(x.a.start_time)-rut.aMin(y.a.start_time));
+    const dg=dayGoals(d);
+    const foot=g.total!=null?`Gasto ≈<b>${kfmt(g.total)} kcal</b>`:g.deporte?`Deporte<b>+${kfmt(g.deporte)} kcal</b>`:'Descanso';
+    const obj=dg.delta?`<span class="${dg.delta>0?'up':''}">Objetivo ${kfmt(dg.k)} (${dg.delta>0?'+':''}${kfmt(dg.delta)})</span>`:'';
+    return `<div class="sd${d===cur?' on':''}"><header>${rut.DIAS_SEMANA[i]}<span>${new Date(d+'T12:00:00').getDate()}</span></header>
+      ${list.map(x=>actHtml(x.a,d,x.off)).join('')}
+      <button type="button" class="sadd" data-a="add" data-d="${d}">+ Solo este día</button>
+      <div class="sfoot">${foot}${obj}</div></div>`;
+  }).join('');
+  const sol=rut.solapes(bloques).length;
+  $('#sNote').textContent=!bloques.length?'Aún no tienes rutina. Añade abajo lo que haces cada semana (p. ej. lunes y miércoles, gimnasio de 18:00 a 20:00).':
+    (!pesoPara(cur)?'Apunta tu peso en la pestaña Peso para calcular las kcal. ':'')+
+    'Verde: tu rutina. Naranja: solo ese día. ✕ en un bloque de la rutina lo quita solo ese día.'+(sol?` Ojo: ${sol} solape${sol>1?'s':''} en la rutina.`:'');
+}
+function setSMode(m){
+  sMode=m;for(const b of document.querySelectorAll('#sModes button')){const on=b.dataset.s===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}
+  $('#sDays').hidden=m!=='rutina';$('#sDayBox').hidden=m!=='evento';
+  $('#sSave').textContent=sEdit?'Guardar cambios':m==='rutina'?'Añadir a la rutina':'Añadir este día';
+  $('#sDel').textContent=m==='rutina'?'Borrar de la rutina':'Borrar';
+}
+function resetForm(){
+  sEdit=null;$('#sFormTitle').textContent='Añadir actividad';$('#sCancel').hidden=true;$('#sDel').hidden=true;
+  for(const c of document.querySelectorAll('#sDays input'))c.checked=false;$('#sTitle').value='';
+  document.querySelectorAll('#sModes button').forEach(b=>b.disabled=false);setSMode(sMode);
+}
+function editAct(o,id){
+  const a=(o==='rutina'?bloques:eventos).find(x=>x.id===id);if(!a)return;
+  sEdit={o,id};setSMode(o);
+  document.querySelectorAll('#sModes button').forEach(b=>b.disabled=b.dataset.s!==o);
+  for(const c of document.querySelectorAll('#sDays input'))c.checked=Number(c.value)===a.weekday;
+  if(o==='evento')$('#sDay').value=a.day;
+  $('#sStart').value=hm(a.start_time);$('#sEnd').value=hm(a.end_time);$('#sKind').value=a.kind;$('#sInt').value=a.intensity;$('#sTitle').value=a.title||'';
+  $('#sFormTitle').textContent='Editar actividad';$('#sCancel').hidden=false;$('#sDel').hidden=false;sMsg('');
+  $('#sForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function afterChange(msg){
+  evRange='';await ensureEvents(cur);
+  const {data}=await sb.from('routine_blocks').select('*').order('weekday').order('start_time');if(data)bloques=data;
+  renderSemana();render();sMsg(msg,'ok');
+}
+$('#sForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!rut)return;
+  const base={start_time:$('#sStart').value,end_time:$('#sEnd').value,kind:$('#sKind').value,intensity:$('#sInt').value,title:$('#sTitle').value.trim()};
+  const err=rut.validar(base);if(err)return sMsg(err,'err');
+  let r;
+  if(sMode==='rutina'){
+    const days=[...document.querySelectorAll('#sDays input:checked')].map(c=>Number(c.value));
+    if(!days.length)return sMsg('Marca al menos un día','err');
+    if(sEdit){
+      r=await sb.from('routine_blocks').update({...base,weekday:days[0]}).eq('id',sEdit.id);
+      if(!r.error&&days.length>1)r=await sb.from('routine_blocks').insert(days.slice(1).map(w=>({...base,weekday:w})));
+    }else r=await sb.from('routine_blocks').insert(days.map(w=>({...base,weekday:w})));
+  }else{
+    const day=$('#sDay').value;if(!day)return sMsg('Elige el día','err');
+    r=sEdit?await sb.from('calendar_events').update({...base,day}).eq('id',sEdit.id):await sb.from('calendar_events').insert({...base,day});
+  }
+  if(r.error)return sMsg(missing(r.error)?RSQL:'No se pudo guardar: '+r.error.message,'err');
+  const was=!!sEdit;resetForm();await afterChange(was?'Guardado.':'Añadido.');
+});
+$('#sDel').addEventListener('click',async()=>{
+  if(!sEdit)return;
+  const b=$('#sDel');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{b.classList.remove('sure');setSMode(sMode)},3000);return}
+  b.classList.remove('sure');
+  const {error}=await sb.from(sEdit.o==='rutina'?'routine_blocks':'calendar_events').delete().eq('id',sEdit.id);
+  if(error)return sMsg('No se pudo borrar: '+error.message,'err');
+  resetForm();await afterChange('Borrado.');
+});
+$('#sCancel').addEventListener('click',()=>{resetForm();sMsg('')});
+$('#sModes').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b&&!b.disabled)setSMode(b.dataset.s)});
+$('#sWeek').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='edit')return editAct(b.dataset.o,b.dataset.id);
+  if(a==='add'){resetForm();setSMode('evento');$('#sDay').value=b.dataset.d;$('#sForm').scrollIntoView({behavior:'smooth',block:'start'});$('#sStart').focus();return}
+  b.disabled=true;let r;
+  if(a==='skip')r=await sb.from('calendar_events').insert({day:b.dataset.d,skip_block_id:b.dataset.id});
+  if(a==='restore'||a==='delev')r=await sb.from('calendar_events').delete().eq('id',b.dataset.id);
+  if(r?.error){b.disabled=false;return sMsg('No se pudo cambiar: '+r.error.message,'err')}
+  await afterChange(a==='skip'?'Quitado solo ese día.':a==='restore'?'Recuperado.':'Borrado.');
+});
+$('#sDays').insertAdjacentHTML('beforeend',DLET.map((l,i)=>`<label><input type="checkbox" value="${i+1}" aria-label="${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]}"><span>${l}</span></label>`).join(''));
+import('/rutina.js').then(m=>{$('#sKind').innerHTML=Object.entries(m.ACTIVIDADES).map(([k,v])=>`<option value="${k}">${v.icono} ${esc(v.nombre)}</option>`).join('')});
+
+/* ---------- secciones: Diario / Semana / Peso / Dieta ---------- */
+const TABS=['diario','semana','peso','dieta'];
 function setTab(t,push){
   if(!TABS.includes(t))t='diario';
   for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}
@@ -827,6 +1081,7 @@ function setTab(t,push){
   $('#daybar').hidden=t==='dieta';
   if(push!==false&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   if(t==='peso'&&sb&&user){renderWeight();loadModel()}
+  if(t==='semana'&&sb&&user)renderSemana();
   window.scrollTo(0,0);
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t)});
@@ -844,7 +1099,7 @@ async function show(session){
   const meta=user.user_metadata||{};
   $('#email').textContent=meta.full_name||user.email||'';
   if(meta.avatar_url&&/^https:\/\//.test(meta.avatar_url)){$('#avatar').src=meta.avatar_url;$('#avatar').hidden=false}
-  await loadGoals();await loadWeek();await loadWeights();await go(today());loadDiet();
+  await loadGoals();await loadWeek();await loadWeights();await loadRoutine();await go(today());loadDiet();
   if(!$('#tab-peso').hidden)loadModel();
 }
 

@@ -7,6 +7,7 @@ App web para apuntar lo que comes y calcular los macros con IA. Login con Google
 ```
 public/index.html                   ← la app (HTML + JS, sin build)
 public/modelo.js                    ← mantenimiento estimado (regresión lineal, corre en el navegador)
+public/rutina.js                    ← rutina semanal, gasto energético y objetivo del día ajustado
 netlify/functions/analyze.mjs       ← POST /api/analyze (la API key nunca llega al navegador)
 netlify/functions/lib/pipeline.mjs  ← extraer → buscar → elegir → calcular
 netlify/functions/lib/foods.mjs     ← tabla USDA + buscador BM25 en memoria
@@ -16,8 +17,21 @@ data/foods.json                     ← tabla USDA (la genera scripts/build-food
 eval/                               ← dataset, métricas y resultados del eval
 supabase/schema.sql                 ← tablas + seguridad por usuario (RLS)
 supabase/weight.sql                 ← peso diario en ayunas + vista daily_log (dataset por día)
+supabase/routine.sql                ← rutina semanal, eventos de un día y perfil para el gasto
 netlify.toml                        ← /api/* → funciones
 ```
+
+## Semana: rutina y gasto energético
+
+En la pestaña **Semana** apuntas tu semana tipo una vez (p. ej. lunes y miércoles gimnasio 18:00-20:00 y rugby 20:00-21:30) y los cambios de un día concreto: un partido el sábado o "este jueves no voy". Con eso la app estima lo que gastas cada día:
+
+```
+gasto = basal (Mifflin-St Jeor) × factor sin deporte + Σ (MET − 1) × kg × horas
+```
+
+Los MET salen del Compendium of Physical Activities (2024) según actividad e intensidad; se resta 1 MET porque el reposo ya está en el basal. El peso es el último pesaje de la pestaña Peso.
+
+**Objetivo del día ajustado.** Tu objetivo de kcal se toma como la media de la semana: los días con más deporte suben y los de descanso bajan, y la semana suma lo mismo. La diferencia va a los hidratos, que es lo que pide el entreno; la proteína y la grasa no cambian. Se puede desactivar.
 
 ## Cómo calcula los macros
 
