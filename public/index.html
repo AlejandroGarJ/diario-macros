@@ -180,6 +180,14 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
 #wlist b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto}
 #wlist .dif{min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
 #wcsv{width:100%;font-size:14px}
+/* mantenimiento estimado (regresión lineal, public/modelo.js) */
+.model .mbig{margin:2px 0 4px;font-size:30px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.model .mbig small{font-size:14px;font-weight:600;color:var(--mut)}
+#mnote{margin:0}
+#mplan{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.mrow b{font-size:18px;font-variant-numeric:tabular-nums}
+#mgoalnow{margin:8px 0 0}
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;transition:transform .25s;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgb(0 0 0 / .5)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;color:var(--brand);border-color:var(--brand)}
@@ -318,6 +326,26 @@ textarea{width:100%;min-height:96px;padding:12px;resize:vertical;display:block}
           <ul id="wlist" aria-label="Historial de peso"></ul>
         </div>
         <button type="button" id="wcsv">Exportar CSV (peso + macros por día)</button>
+      </div>
+      <div class="weight model" id="model" aria-live="polite">
+        <div class="wh"><h3>Tu mantenimiento</h3><span class="dmut" id="mweeks"></span></div>
+        <p class="mbig" id="mkcal">Calculando…</p>
+        <p class="dmut" id="mnote"></p>
+        <div id="mplan" hidden>
+          <div class="mrow">
+            <label for="mgoal">Para</label>
+            <select id="mgoal">
+              <option value="-0.75">bajar 0,75 kg/semana</option>
+              <option value="-0.5" selected>bajar 0,5 kg/semana</option>
+              <option value="-0.25">bajar 0,25 kg/semana</option>
+              <option value="0">mantener el peso</option>
+              <option value="0.25">subir 0,25 kg/semana</option>
+              <option value="0.5">subir 0,5 kg/semana</option>
+            </select>
+            <span>come ≈</span><b id="mfor"></b>
+          </div>
+          <p class="dmut" id="mgoalnow"></p>
+        </div>
       </div>
   </section>
 
@@ -718,7 +746,7 @@ $('#wform').addEventListener('submit',async e=>{
   const {error}=await sb.from('body_weights').upsert({user_id:user.id,day:cur,weight_kg:kg,updated_at:new Date().toISOString()},{onConflict:'user_id,day'});
   btn.disabled=false;
   if(error){console.error(error);wMsg(missing(error)?WSQL:'No se pudo guardar: '+error.message,'err');return}
-  const was=weights[cur];weights[cur]=kg;$('#wkg').blur();renderWeight();
+  const was=weights[cur];weights[cur]=kg;$('#wkg').blur();renderWeight();loadModel();
   wMsg(was!=null?`Peso de ${nice(cur).toLowerCase()} actualizado.`:`Guardado: ${kgFmt(kg)} kg.`,'ok');
 });
 $('#wdel').addEventListener('click',async()=>{
@@ -726,7 +754,7 @@ $('#wdel').addEventListener('click',async()=>{
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='Borrar'},4000);return}
   const {error}=await sb.from('body_weights').delete().eq('day',cur);
   if(error){wMsg('No se pudo borrar: '+error.message,'err');return}
-  delete weights[cur];renderWeight();wMsg('Peso borrado.');
+  delete weights[cur];renderWeight();loadModel();wMsg('Peso borrado.');
 });
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)go(b.dataset.d)});
 // CSV con una fila por día (vista daily_log): peso + totales de macros. Es el dataset para analizar fuera.
@@ -750,6 +778,46 @@ $('#wcsv').addEventListener('click',async()=>{
   finally{btn.disabled=false}
 });
 
+/* ---------- mantenimiento estimado: la regresión lineal de ml/ (public/modelo.js) ---------- */
+// Corre en el navegador con tus filas de daily_log: kcal medias de cada semana → cambio de peso a la siguiente.
+const modelo=import('/modelo.js');modelo.catch(e=>console.error(e));
+let mRes=null,mSeq=0;
+const kcalFmt=v=>Math.round(v).toLocaleString('es-ES');
+const kg2=v=>Math.abs(v).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+const kgSem=v=>(v>0?'+':v<0?'−':'±')+kg2(v)+' kg/semana';
+async function loadModel(){
+  const seq=++mSeq;let mod=null;
+  try{
+    mod=await modelo;
+    const {data,error}=await sb.from('daily_log').select('day,weight_kg,kcal,items_without_macros').gte('day',mod.desde(today())).order('day').limit(1000);
+    if(error)throw error;
+    if(seq===mSeq)mRes=mod.estimar(data,today());
+  }catch(e){console.error(e);if(seq===mSeq)mRes={estado:'error',msg:missing(e)?WSQL:(e.message||String(e))}}
+  if(seq===mSeq)renderModel(mod);
+}
+function renderModel(mod){
+  const r=mRes,ok=r&&r.estado==='ok',R=mod&&mod.REGLAS;
+  $('#mplan').hidden=!ok;
+  $('#mweeks').textContent=r&&r.semanas?`${r.semanas} semana${r.semanas>1?'s':''}`:'';
+  $('#mkcal').innerHTML=!r?'Calculando…':ok?`≈ ${kcalFmt(r.mantenimiento)} <small>kcal/día</small>`:r.estado==='error'?'—':'Aún no';
+  if(!r)return;
+  $('#mnote').textContent=
+    r.estado==='error'?'No se pudo calcular: '+r.msg:
+    r.estado==='faltan_datos'?`Hacen falta ${R.minSemanas} semanas completas con al menos ${R.minDiasComida} días de comida apuntada y ${R.minDiasPeso} pesajes, y otros ${R.minDiasPeso} pesajes la semana siguiente (es la que dice cuánto cambió tu peso). Llevas ${r.semanas}.`:
+    r.estado==='poca_variedad'?`Todas tus semanas están entre ${kcalFmt(r.kcalMin)} y ${kcalFmt(r.kcalMax)} kcal/día. Con tan poca diferencia no se ve cómo responde tu peso a las kcal: hacen falta semanas que se separen al menos ${R.minRangoKcal} kcal.`:
+    r.estado==='no_cuadra'?`Con tus ${r.semanas} semanas la relación entre kcal y peso aún no es creíble: cada 100 kcal/día de más darían ${kgSem(r.w*100)}, y lo esperable es unos ${kgSem(mod.W_TEORICA*100)}. Suele pasar con pocas semanas o con días a medio apuntar; se recalcula solo según añades datos.`:
+    `Las kcal con las que tu peso se mantiene, según tus últimas ${r.semanas} semanas. Cada 100 kcal/día de más: ${kgSem(r.w*100)} (la teoría dice ${kgSem(mod.W_TEORICA*100)}). Se equivoca de media ±${kg2(r.error)} kg/semana.`;
+  if(ok)renderPlan(mod);
+}
+function renderPlan(mod){
+  const r=mRes,k=mod.kcalPara(r,Number($('#mgoal').value));
+  $('#mfor').textContent=`${kcalFmt(k)} kcal/día`;
+  const lejos=k<r.kcalMin-200||k>r.kcalMax+200;
+  $('#mgoalnow').textContent=(goals.k?`Con tu objetivo actual (${kcalFmt(goals.k)} kcal/día) el modelo predice ${kgSem(mod.cambioCon(r,goals.k))}. `:'')+
+    (lejos?`Ojo: ${kcalFmt(k)} kcal queda lejos de lo que has comido estas semanas (${kcalFmt(r.kcalMin)}–${kcalFmt(r.kcalMax)}), así que es menos fiable.`:'');
+}
+$('#mgoal').addEventListener('change',async()=>{if(mRes&&mRes.estado==='ok')renderPlan(await modelo)});
+
 /* ---------- secciones: Diario / Peso / Dieta ---------- */
 const TABS=['diario','peso','dieta'];
 function setTab(t,push){
@@ -758,7 +826,7 @@ function setTab(t,push){
   for(const x of TABS)$('#tab-'+x).hidden=x!==t;
   $('#daybar').hidden=t==='dieta';
   if(push!==false&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
-  if(t==='peso'&&sb&&user)renderWeight();
+  if(t==='peso'&&sb&&user){renderWeight();loadModel()}
   window.scrollTo(0,0);
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t)});
@@ -777,6 +845,7 @@ async function show(session){
   $('#email').textContent=meta.full_name||user.email||'';
   if(meta.avatar_url&&/^https:\/\//.test(meta.avatar_url)){$('#avatar').src=meta.avatar_url;$('#avatar').hidden=false}
   await loadGoals();await loadWeek();await loadWeights();await go(today());loadDiet();
+  if(!$('#tab-peso').hidden)loadModel();
 }
 
 (async()=>{

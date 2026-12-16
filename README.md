@@ -6,6 +6,7 @@ App web para apuntar lo que comes y calcular los macros con IA. Login con Google
 
 ```
 public/index.html                   ← la app (HTML + JS, sin build)
+public/modelo.js                    ← mantenimiento estimado (regresión lineal, corre en el navegador)
 netlify/functions/analyze.mjs       ← POST /api/analyze (la API key nunca llega al navegador)
 netlify/functions/lib/pipeline.mjs  ← extraer → buscar → elegir → calcular
 netlify/functions/lib/foods.mjs     ← tabla USDA + buscador BM25 en memoria
@@ -72,7 +73,21 @@ Cada día puedes apuntar tu peso en ayunas (tarjeta **Peso en ayunas**, debajo d
 - **Vista `daily_log`**: una fila por día con `weight_kg`, `kcal`, `protein_g`, `carbs_g`, `fat_g`, `items` e `items_without_macros`. Los días sin comida apuntada tienen los macros a `null` (no es lo mismo que comer 0 kcal), y `items_without_macros` sirve para descartar días incompletos. Usa `security_invoker`, así que respeta el RLS.
 - **Exportar CSV**: el botón de la tarjeta descarga esa vista entera (`diario-macros-AAAA-MM-DD.csv`). También se puede consultar en Supabase con `select * from daily_log order by day;`.
 
-La app solo guarda y enseña los datos; no hay ningún modelo de predicción.
+## Mantenimiento estimado
+
+La tarjeta **Tu mantenimiento** (pestaña Peso) estima las kcal con las que tu peso se mantiene, con la misma regresión lineal que se practica en [`ml/peso_regresion.ipynb`](ml/peso_regresion.ipynb):
+
+```
+cambio_peso (media de la semana siguiente − media de esta, kg) = w · kcal_media (kcal/día) + b
+mantenimiento = −b / w        kcal para un objetivo de kg/semana = (objetivo − b) / w
+```
+
+- **En el navegador, sin servidor.** `public/modelo.js` lee la vista `daily_log` (respeta el RLS) y ajusta la recta por mínimos cuadrados con la fórmula cerrada, que da lo mismo que `LinearRegression` de scikit-learn. Los datos no pasan por ninguna función ni LLM.
+- **Semanas, no días.** El peso diario salta ±0,3 kg por agua y sal; con medias semanales ese ruido se cancela. Una semana vale si ya terminó, tiene ≥ 4 días con comida apuntada y ≥ 3 pesajes, y la siguiente también tiene ≥ 3 pesajes. No cuentan los días con kcal 0 o con más de 2 alimentos sin macros (kcal infravaloradas).
+- **Solo cuando es fiable.** Hacen falta ≥ 6 semanas válidas, que se diferencien al menos 300 kcal entre sí, y una pendiente creíble (entre ⅓ y 3 veces la teórica de 1 kg ≈ 7.700 kcal). Si no, la tarjeta explica qué falta. Usa las 12 semanas válidas más recientes (máximo medio año), porque el mantenimiento cambia si cambia tu peso.
+- **Qué enseña.** El mantenimiento, cuánto cambia tu peso por cada 100 kcal/día (frente a la teoría), el error medio dejando cada semana fuera (como un test), las kcal para bajar/subir 0,25–0,75 kg/semana y lo que predice el modelo con tu objetivo de kcal actual.
+
+Con `ml/datos_ejemplo.csv` (mantenimiento real 2.650 kcal) la app da 2.727 kcal con sus 11 semanas, lo mismo que scikit-learn con esos datos.
 
 ## Desarrollo
 
