@@ -32,6 +32,8 @@ Para cada alimento devuelve:
 - "estimacion": tu estimación de {"kcal","proteina","carbohidratos","grasa"} para esos gramos. Solo se usa si el alimento no está en la base.
 Reglas:
 - Separa platos compuestos en sus ingredientes principales cuando se pueda (ej. "tostada con aceite" → pan tostado + aceite de oliva).
+- Bebidas hechas en casa también se separan: "café con leche" → café solo + leche (ej. 1 taza = 50 ml de café + 150 ml de leche); "cortado" → café solo + un chorro de leche. Nunca uses bebidas de café ya preparadas ("ready to drink") salvo que diga que es de lata o botella.
+- Por defecto, la versión entera, natural y sin azúcar: leche entera ("milk whole 3.25%"), yogur natural entero ("yogurt plain whole milk"), café sin azúcar. Solo usa semidesnatado, desnatado, light, 0 %, azucarado o de sabores si la persona lo dice; si dice que le echa azúcar, añádelo como alimento aparte.
 - Incluye aceites o salsas si se mencionan o se ven claramente.
 - Si no describe comida, devuelve {"items":[]}.
 Responde SOLO con JSON con esta forma:
@@ -52,6 +54,7 @@ export function choosePrompt(items) {
     .join("\n");
   return `Para cada alimento, elige el candidato de la base USDA que mejor lo representa, fijándote en el estado (crudo/cocinado, frito/a la plancha) y en la variante más habitual en España.
 Elige siempre la forma lista para comer: nunca "powder", "dry mix", "dehydrated", "condensed" o "concentrate" salvo que la persona diga que lo tomó así (una sopa o crema hecha es "ready-to-serve" o "prepared").
+Salvo que el nombre diga otra cosa, elige la variante entera, natural y sin azúcar (leche y yogur enteros, "whole milk"; no "low fat", "nonfat", "sweetened" ni de sabores).
 Fíjate en las kcal/100 g: deben ser razonables para el plato tal como se come (un puré o crema de verduras ronda 30-90 kcal/100 g).
 Si ninguno es razonablemente el mismo alimento, usa null. No inventes ids.
 

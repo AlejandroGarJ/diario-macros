@@ -112,3 +112,11 @@ test("implausible: solo salta con mucha más energía que la estimación", async
   assert.equal(implausible(250, 80), false); // ratio alto pero diferencia pequeña
   assert.equal(implausible(500, 0), false); // sin estimación no hay con qué comparar
 });
+
+test("prompts: café con leche se separa y lácteos enteros y sin azúcar por defecto", async () => {
+  const { extractPrompt, choosePrompt } = await import("../netlify/functions/lib/pipeline.mjs");
+  const p = extractPrompt("café con leche y un yogur", false);
+  assert.match(p, /café con leche" → café solo \+ leche/);
+  assert.match(p, /yogurt plain whole milk/);
+  assert.match(choosePrompt([{ nombre: "Yogur", cantidad: "125 g", candidates: [] }]), /entera, natural y sin azúcar/);
+});

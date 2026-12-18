@@ -59,3 +59,8 @@ test("search: las formas concentradas (polvo, condensada) bajan salvo que se pid
   assert.ok(!top.some((d) => /powder|dry/i.test(d)), top.join(" | "));
   assert.match(index.search("chicken soup condensed", 1)[0].d, /condensed/);
 });
+
+test("search: leche entera líquida antes que leche en polvo", () => {
+  const top = index.search("milk whole", 3).map((x) => x.d);
+  assert.ok(!top.some((d) => /dry/i.test(d)), top.join(" | "));
+});
