@@ -29,6 +29,14 @@ const clean = (d) => d.replace(/\s*\(Includes foods for [^)]*\)/gi, "").trim();
 // Productos de marca ("QUAKER", "OLIVE GARDEN"): se penalizan un poco frente al genérico.
 const BRAND = /\b[A-Z]{3,}\b/;
 
+// Formas concentradas que nadie come tal cual (sopa en polvo, condensada, deshidratada):
+// tienen 3-10 veces más kcal por 100 g que el plato listo. Solo salen arriba si la
+// búsqueda las pide. "dry" a secas no cuenta: "rice, dry" o "oats, dry" son normales.
+const CONCENTRATED = /\b(powder|powdered|dehydrated|condensed|concentrate|freeze-dried|dry mix)\b|^(Soup|Milk),.*\bdry\b/i;
+// "..., powder, prepared with milk" ya está listo para tomar.
+export const isConcentrated = (d) => CONCENTRATED.test(d) && !/\bprepared\b/i.test(d);
+const CONCENTRATED_TERMS = new Set(["powder", "powdered", "dehydrated", "condensed", "concentrate", "freeze", "mix"].map(stem));
+
 export class FoodIndex {
   // rows: [[fdc_id, descripción, categoría, kcal, p, c, f], ...] (por 100 g)
   constructor(rows, { k1 = 1.2, b = 0.75 } = {}) {
@@ -69,10 +77,12 @@ export class FoodIndex {
       }
     }
     if (terms.length) {
+      const wantsConcentrated = terms.some((t) => CONCENTRATED_TERMS.has(t));
       for (const [i, s] of scores) {
         const head = tokenize(this.foods[i].d.split(",")[0]);
         let w = head.some((h) => terms.includes(h)) ? 1.25 : 1;
         if (BRAND.test(this.foods[i].d)) w *= 0.8;
+        if (!wantsConcentrated && isConcentrated(this.foods[i].d)) w *= 0.5;
         scores.set(i, s * w);
       }
     }

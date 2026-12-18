@@ -48,14 +48,14 @@ test("parseExtraction limita gramos y acepta busqueda como texto o lista", () =>
 
 test("resolve descarta ids que no estaban entre los candidatos (alucinados)", () => {
   const items = [
-    { nombre: "Arroz", cantidad: "200 g", gramos: 200, candidates: [{ id: 168878 }], estimacion: { kcal: 1, proteina: 1, carbohidratos: 1, grasa: 1 } },
+    { nombre: "Arroz", cantidad: "200 g", gramos: 200, candidates: [{ id: 168878 }], estimacion: { kcal: 250, proteina: 1, carbohidratos: 1, grasa: 1 } },
   ];
   const [ok] = resolve(items, [{ i: 0, id: 168878 }], index);
   assert.equal(ok.fuente.tipo, "usda");
   assert.equal(ok.kcal, 260);
   const [bad] = resolve(items, [{ i: 0, id: 171413 }], index); // existe, pero no era candidato
   assert.equal(bad.fuente.tipo, "ia");
-  assert.equal(bad.kcal, 1);
+  assert.equal(bad.kcal, 250);
 });
 
 test("analyzeGrounded: los macros salen de la tabla, no del LLM", async () => {
@@ -84,4 +84,39 @@ test("analyzeGrounded: sin alimentos no hace la segunda llamada", async () => {
   const prompts = fakeLlm({ items: [] });
   assert.deepEqual(await analyzeGrounded({ text: "hola" }, { llm, index }), []);
   assert.equal(prompts.length, 1);
+});
+
+test("resolve: 'puré de verduras' sin cantidad no acaba en sopa en polvo (446 kcal/100 g)", () => {
+  // Caso real: sin "cuenco" la app daba ~1000 kcal porque se quedaba con la sopa deshidratada.
+  const items = [
+    {
+      nombre: "Puré de verduras",
+      cantidad: "1 ración",
+      gramos: 250,
+      candidates: [{ id: 171166 }, { id: 171559 }],
+      estimacion: { kcal: 150, proteina: 4, carbohidratos: 20, grasa: 6 },
+    },
+  ];
+  const [polvo] = resolve(items, [{ i: 0, id: 171166 }], index);
+  assert.equal(polvo.fuente.tipo, "ia");
+  assert.equal(polvo.kcal, 150);
+  const [hecha] = resolve(items, [{ i: 0, id: 171559 }], index);
+  assert.equal(hecha.fuente.tipo, "usda");
+  assert.equal(hecha.kcal, 98);
+});
+
+test("implausible: solo salta con mucha más energía que la estimación", async () => {
+  const { implausible } = await import("../netlify/functions/lib/pipeline.mjs");
+  assert.equal(implausible(1115, 150), true);
+  assert.equal(implausible(260, 999), false); // por debajo de la estimación: se respeta USDA
+  assert.equal(implausible(250, 80), false); // ratio alto pero diferencia pequeña
+  assert.equal(implausible(500, 0), false); // sin estimación no hay con qué comparar
+});
+
+test("prompts: café con leche se separa y lácteos enteros y sin azúcar por defecto", async () => {
+  const { extractPrompt, choosePrompt } = await import("../netlify/functions/lib/pipeline.mjs");
+  const p = extractPrompt("café con leche y un yogur", false);
+  assert.match(p, /café con leche" → café solo \+ leche/);
+  assert.match(p, /yogurt plain whole milk/);
+  assert.match(choosePrompt([{ nombre: "Yogur", cantidad: "125 g", candidates: [] }]), /entera, natural y sin azúcar/);
 });

@@ -12,6 +12,16 @@ const MAX_ITEMS = 20;
 const MAX_GRAMS = 3000;
 const n0 = (v) => Math.max(0, Math.round(Number(v) || 0));
 
+// Red de seguridad: si el alimento elegido da muchísimas más kcal que la propia
+// estimación del LLM para esos gramos, casi siempre es la forma equivocada
+// (sopa en polvo en vez de hecha, arroz crudo en vez de cocido...). Entonces
+// es mejor la estimación que un número disparatado.
+const SUSPICIOUS_RATIO = 2.5;
+const SUSPICIOUS_MIN_DIFF = 200; // kcal; por debajo, el error no compensa descartar USDA
+export function implausible(usdaKcal, estimateKcal) {
+  return estimateKcal > 0 && usdaKcal > estimateKcal * SUSPICIOUS_RATIO && usdaKcal - estimateKcal > SUSPICIOUS_MIN_DIFF;
+}
+
 export function extractPrompt(text, hasImage) {
   return `Eres un nutricionista. Separa lo que ha comido una persona en España en alimentos individuales, a partir de su descripción${hasImage ? " y de la foto adjunta" : ""}.
 Para cada alimento devuelve:
@@ -22,6 +32,8 @@ Para cada alimento devuelve:
 - "estimacion": tu estimación de {"kcal","proteina","carbohidratos","grasa"} para esos gramos. Solo se usa si el alimento no está en la base.
 Reglas:
 - Separa platos compuestos en sus ingredientes principales cuando se pueda (ej. "tostada con aceite" → pan tostado + aceite de oliva).
+- Bebidas hechas en casa también se separan: "café con leche" → café solo + leche (ej. 1 taza = 50 ml de café + 150 ml de leche); "cortado" → café solo + un chorro de leche. Nunca uses bebidas de café ya preparadas ("ready to drink") salvo que diga que es de lata o botella.
+- Por defecto, la versión entera, natural y sin azúcar: leche entera ("milk whole 3.25%"), yogur natural entero ("yogurt plain whole milk"), café sin azúcar. Solo usa semidesnatado, desnatado, light, 0 %, azucarado o de sabores si la persona lo dice; si dice que le echa azúcar, añádelo como alimento aparte.
 - Incluye aceites o salsas si se mencionan o se ven claramente.
 - Si no describe comida, devuelve {"items":[]}.
 Responde SOLO con JSON con esta forma:
@@ -41,6 +53,9 @@ export function choosePrompt(items) {
     })
     .join("\n");
   return `Para cada alimento, elige el candidato de la base USDA que mejor lo representa, fijándote en el estado (crudo/cocinado, frito/a la plancha) y en la variante más habitual en España.
+Elige siempre la forma lista para comer: nunca "powder", "dry mix", "dehydrated", "condensed" o "concentrate" salvo que la persona diga que lo tomó así (una sopa o crema hecha es "ready-to-serve" o "prepared").
+Salvo que el nombre diga otra cosa, elige la variante entera, natural y sin azúcar (leche y yogur enteros, "whole milk"; no "low fat", "nonfat", "sweetened" ni de sabores).
+Fíjate en las kcal/100 g: deben ser razonables para el plato tal como se come (un puré o crema de verduras ronda 30-90 kcal/100 g).
 Si ninguno es razonablemente el mismo alimento, usa null. No inventes ids.
 
 ${blocks}
@@ -76,7 +91,13 @@ export function resolve(items, choices, index) {
     const id = pick.get(i);
     const food = id && it.candidates?.some((c) => c.id === id) ? index.get(id) : null;
     const base = { nombre: it.nombre, cantidad: it.cantidad || `${it.gramos} g`, gramos: it.gramos };
-    if (food) return { ...base, ...scale(food, it.gramos), fuente: { tipo: "usda", id: food.id, descripcion: food.d } };
+    if (food) {
+      const macros = scale(food, it.gramos);
+      if (!implausible(macros.kcal, it.estimacion?.kcal)) {
+        return { ...base, ...macros, fuente: { tipo: "usda", id: food.id, descripcion: food.d } };
+      }
+      console.warn(`Descarto "${food.d}" para "${it.nombre}": ${macros.kcal} kcal vs estimación ${it.estimacion.kcal}`);
+    }
     return { ...base, ...it.estimacion, fuente: { tipo: "ia" } };
   });
 }
