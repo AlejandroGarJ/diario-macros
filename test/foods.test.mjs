@@ -53,3 +53,9 @@ test("parseCsv entiende comillas, comas y comillas escapadas", () => {
     { id: "2", d: '5" pie' },
   ]);
 });
+
+test("search: las formas concentradas (polvo, condensada) bajan salvo que se pidan", () => {
+  const top = index.search(["cream of vegetable soup"], 5).map((x) => x.d);
+  assert.ok(!top.some((d) => /powder|dry/i.test(d)), top.join(" | "));
+  assert.match(index.search("chicken soup condensed", 1)[0].d, /condensed/);
+});
